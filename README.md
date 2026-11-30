@@ -436,6 +436,12 @@ Les maisons sont décrites en code dans `tools/construire_quartier.gd` (pièces,
 godot --headless --script tools/construire_quartier.gd
 ```
 
+Pour vérifier que rien n'est cassé (quartier, emménagement, visites, étage, sauvegarde et rechargement ; la partie créée est supprimée) :
+
+```bash
+godot --path . --script tools/regression.gd
+```
+
 ## Les visites
 
 Les familles du quartier se rendent visite.
