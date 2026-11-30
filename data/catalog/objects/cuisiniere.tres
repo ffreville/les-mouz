@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/cuisiniere_moderne.svg" id="7_moderne"]
 [ext_resource type="Texture2D" path="res://assets/sprites/cuisiniere_moderne_actif.svg" id="8_moderne_actif"]
 [ext_resource type="Resource" path="res://data/actions/cuisiner.tres" id="9_cuisiner"]
+[ext_resource type="Resource" path="res://data/actions/faire_gateaux.tres" id="97_faire_gateaux"]
 
 [resource]
 script = ExtResource("1_object")
@@ -18,7 +19,7 @@ sprites = Dictionary[StringName, Texture2D]({&"nature": ExtResource("3_nature"),
 active_sprites = Dictionary[StringName, Texture2D]({&"nature": ExtResource("4_nature_actif"), &"retro": ExtResource("6_retro_actif"), &"moderne": ExtResource("8_moderne_actif")})
 size = Vector2i(1, 1)
 blocks_movement = true
-actions = Array[ExtResource("2_action")]([ExtResource("9_cuisiner")])
+actions = Array[ExtResource("2_action")]([ExtResource("9_cuisiner"), ExtResource("97_faire_gateaux")])
 capacity = 1
 price = 650
 category = &"cuisine"

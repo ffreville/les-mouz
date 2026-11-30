@@ -54,6 +54,8 @@ var garden := Garden.new()
 var mishaps := Mishaps.new()
 ## Saisons et météo.
 var weather := Weather.new()
+## La boutique de la maison.
+var shop := Shop.new()
 ## Le temps dessiné : saison et neige au sol, pluie et neige qui tombent.
 var weather_ground := WeatherGround.new()
 var weather_sky := WeatherSky.new()
@@ -127,6 +129,11 @@ func _ready() -> void:
 	visits.setup(self, use_save and not played_before)
 	add_child(mishaps)
 	mishaps.setup(self, not played_before)
+	add_child(shop)
+	shop.setup(self)
+	shop.changed.connect(func() -> void:
+		for shelf in shop.displays():
+			shelf.queue_redraw())
 	weather_sky.z_index = LEVEL_Z * Levels.COUNT + 5
 	add_child(weather_sky)
 	weather_sky.setup(self)

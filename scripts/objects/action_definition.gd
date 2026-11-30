@@ -53,6 +53,13 @@ extends Resource
 
 const MIN_PAID_RATIO := 0.25
 
+# --- Boutique (voir Shop) -------------------------------------------------------------
+
+## Produit fini mis en stock pour la boutique (`tableau`, `legumes`, `gateau`) ; vide : rien.
+## Il faut un comptoir pour s'y mettre. La qualité est le niveau du Mouz dans `skill`.
+@export var produces: StringName = &""
+@export var produces_count: int = 1
+
 # --- Autonomie ------------------------------------------------------------------------
 
 ## Faux : les Mouz ne la choisissent jamais d'eux-mêmes (travail à la maison).

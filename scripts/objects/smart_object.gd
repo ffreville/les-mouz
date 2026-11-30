@@ -28,6 +28,8 @@ var _fire_time := 0.0
 ## Objets qui changent avec les saisons, et leur teinte en attendant leurs dessins de saison.
 const SEASONAL: Array[StringName] = [&"arbre"]
 const SEASON_TINT := {&"ete": Color(1.0, 0.98, 0.86), &"automne": Color(1.0, 0.78, 0.5), &"hiver": Color(0.86, 0.88, 0.92)}
+## Produits de la boutique sur les présentoirs (Claude Design), 16 × 14 environ.
+const PRODUCT_PATH := "res://assets/sprites/produit_%s.svg"
 ## Flammes dessinées par Claude Design (3 images), sinon dessinées ici.
 const FIRE_FRAMES := "res://assets/sprites/feu_%d.svg"
 const FIRE_FRAME_TIME := 0.14
@@ -245,6 +247,10 @@ func action_problem(action: ActionDefinition, world: World) -> String:
 	var weather := world.weather.problem_for(self, action)
 	if weather != "":
 		return weather
+	if action.produces != &"":
+		var shop := world.shop.produce_problem(action.produces)
+		if shop != "":
+			return shop
 	if action == Upkeep.REPAIR_ACTION:
 		return "réparateur appelé" if placed.repair_at > 0.0 else ""
 	if placed.is_broken():
@@ -343,6 +349,8 @@ func _draw() -> void:
 					placed.get_collection(), is_active())
 			if definition.grows:
 				Garden.draw_plants(self, placed, Rect2(_origin(), Vector2(footprint.size) * _cell_size), sprite_rect_local())
+		if definition.id == Shop.DISPLAY:
+			_draw_products()
 		if placed.is_burning():
 			_draw_fire()
 		elif placed.is_broken():
@@ -404,6 +412,47 @@ static func _flame_points(base: Vector2, height: float, half_width: float, sway:
 	points.append(base + Vector2(sway * 1.5, -height))
 	points.append(base + Vector2(-half_width * 0.6 + sway, -height * 0.5))
 	return points
+
+
+## Les produits de la boutique posés sur les étagères du présentoir : une image par étagère
+## (`produit_<produit>.svg` si Claude Design l'a dessinée, sinon une petite forme).
+func _draw_products() -> void:
+	var world := _world()
+	if world == null:
+		return
+	var rect := sprite_rect_local()
+	if rect.size == Vector2.ZERO:
+		return
+	var kinds := world.shop.shown_on(self)
+	for i in kinds.size():
+		# Étagères à 28, 42 et 56 px du haut d'une image de 64 px : le produit est posé dessus.
+		var shelf_y := rect.position.y + rect.size.y * (28.0 + 14.0 * i) / 64.0
+		var center := Vector2(rect.get_center().x, shelf_y - 6.0)
+		var texture := MouzLayers.texture(PRODUCT_PATH % kinds[i])
+		if texture != null:
+			draw_texture(texture, center - texture.get_size() / 2.0)
+			continue
+		match kinds[i]:
+			&"tableau":
+				draw_rect(Rect2(center - Vector2(7, 6), Vector2(14, 11)), Color("#F4F1EA"))
+				draw_rect(Rect2(center - Vector2(7, 6), Vector2(14, 11)), Palette.CONTOUR, false, 1.5)
+				draw_rect(Rect2(center - Vector2(4, 3), Vector2(8, 5)), Color("#7CB7D9"))
+			&"legumes":
+				draw_rect(Rect2(center - Vector2(8, 1), Vector2(16, 7)), Color("#B5845A"))
+				draw_circle(center + Vector2(-4, -1), 3.0, Color("#D9533F"))
+				draw_circle(center + Vector2(2, -2), 3.0, Color("#5E9A55"))
+				draw_circle(center + Vector2(6, 0), 2.5, Color("#E8794A"))
+			&"gateau":
+				draw_rect(Rect2(center - Vector2(7, 2), Vector2(14, 8)), Color("#F2C9A0"))
+				draw_rect(Rect2(center - Vector2(7, 4), Vector2(14, 3)), Color("#F4A6C0"))
+				draw_rect(Rect2(center - Vector2(7, 4), Vector2(14, 10)), Palette.CONTOUR, false, 1.2)
+
+
+func _world() -> World:
+	var node := get_parent()
+	while node != null and not node is World:
+		node = node.get_parent()
+	return node as World
 
 
 ## Objet en construction : seul le bas de l'image est dessiné, selon l'avancement.

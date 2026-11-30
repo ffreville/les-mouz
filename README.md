@@ -508,6 +508,29 @@ Deux façons de le remettre en état, depuis son menu :
 
 Un objet en panne se revend moitié moins cher. L'usure et le réparateur attendu sont sauvegardés. Réglages : `scripts/objects/upkeep.gd`.
 
+## La boutique
+
+`Shop` (`scripts/core/shop.gd`, enfant du monde) permet à la famille de vendre chez elle ce qu'elle fabrique. Les meubles sont dans la catégorie **Boutique** du catalogue : le **comptoir** (900 Mz) et les **présentoirs** (250 Mz).
+
+1. **Fabriquer.** Il faut un comptoir pour s'y mettre, et le stock est limité à 20 pièces par produit. La qualité d'une pièce est le niveau du Mouz dans la compétence de l'action.
+
+   | Action | Objet | Compétence | Produit | Valeur au prix normal |
+   |---|---|---|---|---|
+   | Peindre pour la boutique (3 h) | chevalet | Art | 1 tableau | 40 Mz + 30 par niveau |
+   | Cueillir pour la boutique (30 min, potager mûr) | potager | Jardinage | 3 paniers de légumes | 12 Mz + 6 par niveau |
+   | Faire des gâteaux à vendre (1 h, 12 Mz d'ingrédients) | cuisinière | Cuisine | 4 gâteaux | 9 Mz + 5 par niveau |
+
+   Un tableau vendu à la boutique rapporte environ deux fois plus que « Peindre un tableau à vendre », qui le vend tout de suite.
+2. **Ouvrir.** Le menu du comptoir montre la réputation, les ventes du jour et le stock. Il ouvre ou ferme la boutique et règle les prix : bas (×0,8), normaux ou élevés (×1,3).
+3. **Vendre.** Boutique ouverte, entre 9 h et 19 h, des clients arrivent par la rue :
+   - **affluence** : environ 2 par heure, plus avec des présentoirs (jusqu'à 4), une bonne réputation et des prix bas ; moins sous la pluie ; au plus 3 clients à la fois ;
+   - **parcours** : chacun regarde un présentoir 10 minutes, puis va au comptoir ;
+   - **encaisser** : il faut qu'un Mouz y « Tienne la boutique » (2 h, Charisme) ; l'autonomie ne le fait pas ;
+   - **achat** : le client prend un produit au hasard ; il l'achète à 85 % des fois aux prix normaux, 95 % aux prix bas et 60 % aux prix élevés, plus 3 % par niveau de Charisme du vendeur.
+4. **Réputation** (0 à 100, 30 au départ) : +2 par vente aux prix normaux (+3 aux prix bas, +1 aux prix élevés), −1 quand un client hésite et repart, −3 quand personne n'encaisse pendant 30 minutes.
+
+Les présentoirs montrent les produits en stock (dessins provisoires en attendant `produit_<produit>.svg`). Le stock, les prix, l'ouverture, la réputation et les ventes du jour sont sauvegardés ; les clients ne le sont pas. Réglages : constantes en tête de `scripts/core/shop.gd`.
+
 ## Les coups durs
 
 `Mishaps` (`scripts/core/mishaps.gd`, enfant du monde) fait arriver trois sortes de malheurs. Les objets qui en protègent sont dans la nouvelle catégorie **Sécurité** du catalogue.

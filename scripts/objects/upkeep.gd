@@ -119,7 +119,7 @@ func _fix(smart_object: SmartObject) -> void:
 const ARTICLES := {&"alarme": "L'", &"aquarium": "L'", &"arbre": "L'", &"armoire": "L'", &"baignoire": "La ",
 		&"balancoire": "La ", &"barbecue": "Le ", &"bibliotheque": "La ", &"bureau": "Le ", &"canape": "Le ",
 		&"chaine_hifi": "La ", &"chaise": "La ", &"cheminee": "La ", &"chevalet": "Le ", &"coiffeuse": "La ",
-		&"commode": "La ", &"console_jeux": "La ", &"cuisiniere": "La ", &"detecteur_fumee": "Le ",
+		&"commode": "La ", &"comptoir": "Le ", &"presentoir": "Le ", &"console_jeux": "La ", &"cuisiniere": "La ", &"detecteur_fumee": "Le ",
 		&"douche": "La ", &"echelle_piscine": "L'", &"escalier": "L'", &"evier": "L'", &"extincteur": "L'",
 		&"fauteuil": "Le ", &"flaque": "La ", &"frigo": "Le ", &"hamac": "Le ", &"horloge": "L'",
 		&"lampe_chevet": "La ", &"lampe_pied": "La ", &"lavabo": "Le ", &"lave_vaisselle": "Le ", &"lit": "Le ",

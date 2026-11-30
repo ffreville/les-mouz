@@ -21,6 +21,7 @@ const CATEGORIES := [
 	[&"jardin", "Jardin"],
 	[&"deco", "Déco"],
 	[&"securite", "Sécurité"],
+	[&"boutique", "Boutique"],
 	[&"construire", "Construction"],
 ]
 
