@@ -212,6 +212,8 @@ func spawn_customer() -> Character:
 	look.randomize_look(_rng)
 	if look.age == &"enfant":
 		look.age = &"adulte"
+	# Le cabas du client, s'il est dessiné pour son âge (brief n° 10).
+	look.accessory = &"client"
 	profile.appearance = look
 	var customer: Character = world.character_scene.instantiate()
 	world.characters_root.add_child(customer)

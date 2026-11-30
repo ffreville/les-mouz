@@ -50,6 +50,12 @@ func _ready() -> void:
 	_family_step.add_child(_editor)
 	page.add_child(_family_step)
 	page.add_child(_bottom_bar())
+	# Sur téléphone : sans le grand aperçu (les cartes des membres montrent déjà leur portrait), et la
+	# famille et l'éditeur défilent au doigt ; la barre du bas (Retour, Emménager) reste visible.
+	if Device.mobile:
+		_preview.visible = false
+		_editor.size_flags_horizontal = Control.SIZE_FILL
+		MobileLayout.scroll_wrap(_family_step, true)
 
 	_column.setup(family)
 	_column.member_chosen.connect(_on_member_chosen)

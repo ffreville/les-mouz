@@ -63,6 +63,10 @@ func _ready() -> void:
 	_side.add_theme_constant_override("separation", 10)
 	side_panel.add_child(_side)
 	body.add_child(side_panel)
+	# Sur téléphone, la carte et la fiche défilent au doigt.
+	if Device.mobile:
+		MobileLayout.scroll_wrap(body.get_child(0), true)
+		MobileLayout.scroll_wrap(_side)
 	_select(_first_selection())
 
 

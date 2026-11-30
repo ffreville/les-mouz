@@ -2,9 +2,9 @@ extends Node
 ## Autoload « Device » : joue-t-on sur un téléphone ou une tablette (écran tactile) ?
 ##  - Détection : navigateur Android ou iOS, ou plateforme mobile ; pour essayer sur ordinateur,
 ##    `?mobile=1` dans l'adresse de la version web, ou `-- --mobile` en ligne de commande.
-##  - Sur mobile, pendant la partie, l'interface est calculée pour un écran de MOBILE_HEIGHT unités
-##    de haut au lieu de 720 : elle reste lisible au lieu de rétrécir en bloc (voir `_apply_scale`).
-##    Les écrans d'accueil, du quartier et de création, faits pour 720, gardent cette hauteur.
+##  - Sur mobile, l'interface est calculée pour un écran de MOBILE_HEIGHT unités de haut au lieu de
+##    720 : elle reste lisible au lieu de rétrécir en bloc (voir `_apply_scale`). Ce qui ne tient pas
+##    défile au doigt (voir MobileLayout).
 ##  - Le jeu se joue en paysage : en portrait, un voile demande de tourner le téléphone.
 ## Le reste du jeu lit `Device.mobile` pour adapter ses panneaux et ses gestes (voir README).
 
@@ -13,9 +13,6 @@ signal layout_changed
 
 ## Hauteur de l'écran, en unités d'interface, sur mobile (720 sur ordinateur).
 const MOBILE_HEIGHT := 480
-const MENU_HEIGHT := 720
-## Scène du jeu (les autres sont des menus).
-const GAME_SCENE := "res://scenes/main.tscn"
 
 var mobile := false
 var portrait := false
@@ -27,7 +24,6 @@ func _ready() -> void:
 	if not mobile:
 		return
 	get_window().size_changed.connect(_apply_scale)
-	get_tree().scene_changed.connect(_apply_scale)
 	_make_veil()
 	_apply_scale()
 
@@ -35,9 +31,11 @@ func _ready() -> void:
 func _detect() -> bool:
 	if "--mobile" in OS.get_cmdline_user_args():
 		return true
-	if OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
+	if OS.has_feature("mobile") or OS.has_feature("web_android"):
 		return true
 	if OS.has_feature("web"):
+		if is_ios():
+			return true
 		var search = JavaScriptBridge.eval("window.location.search", true)
 		return search is String and "mobile=1" in search
 	return false
@@ -51,9 +49,7 @@ func _apply_scale() -> void:
 		return
 	portrait = size.y > size.x
 	var short := float(mini(size.x, size.y))
-	var scene := get_tree().current_scene
-	var in_game := scene != null and scene.scene_file_path == GAME_SCENE
-	var units := Vector2(size) * (MOBILE_HEIGHT if in_game else MENU_HEIGHT) / short
+	var units := Vector2(size) * MOBILE_HEIGHT / short
 	get_window().content_scale_size = Vector2i(roundi(units.x), roundi(units.y))
 	if _veil != null:
 		_veil.visible = portrait
@@ -105,6 +101,41 @@ func _draw_phone(canvas: Control) -> void:
 	canvas.draw_arc(center, 58, -PI * 0.85, -PI * 0.25, 24, Palette.ACCENT, 4.0, true)
 	var tip := center + Vector2.from_angle(-PI * 0.25) * 58
 	canvas.draw_colored_polygon(PackedVector2Array([tip + Vector2(-2, -12), tip + Vector2(10, 2), tip + Vector2(-10, 6)]), Palette.ACCENT)
+
+
+## Vrai si l'expression JavaScript est vraie (le navigateur renvoie un nombre : un booléen JavaScript
+## n'arrive pas jusqu'à Godot).
+static func _js_flag(expression: String) -> bool:
+	var value = JavaScriptBridge.eval("(%s) ? 1 : 0" % expression, true)
+	return value != null and int(value) == 1
+
+
+## iPhone ou iPad (d'après le navigateur ; un iPad récent se présente comme un Mac tactile).
+func is_ios() -> bool:
+	if not OS.has_feature("web"):
+		return false
+	return _js_flag("/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)")
+
+
+## Le jeu est installé comme une appli (ajouté à l'écran d'accueil) : il tourne déjà en plein écran.
+func installed() -> bool:
+	if not OS.has_feature("web"):
+		return false
+	return _js_flag("window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true")
+
+
+## Un bouton « Plein écran » sert-il ? Pas une fois installé, ni sur iPhone (Safari ne le permet pas).
+func can_go_fullscreen() -> bool:
+	return mobile and not installed() and not is_ios()
+
+
+## Comment installer le jeu sur ce téléphone ("" s'il l'est déjà ou si ce n'est pas un navigateur).
+func install_hint() -> String:
+	if not mobile or not OS.has_feature("web") or installed():
+		return ""
+	if is_ios():
+		return "Pour jouer en plein écran : Partager, puis « Sur l'écran d'accueil »."
+	return "Pour jouer en plein écran : menu du navigateur, puis « Installer l'application »."
 
 
 ## Plein écran (là où le navigateur le permet) : bouton du menu sur mobile.

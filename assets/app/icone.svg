@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#A7C796"/>
+  <circle cx="96" cy="120" r="10" fill="#93B983"/><circle cx="420" cy="96" r="10" fill="#93B983"/><circle cx="440" cy="400" r="10" fill="#93B983"/><circle cx="70" cy="420" r="10" fill="#93B983"/>
+  <path d="M256 92 L420 222 V408 H92 V222 Z" fill="#FFF7EC" stroke="#3D3357" stroke-width="20" stroke-linejoin="round"/>
+  <path d="M70 236 L256 88 L442 236" fill="none" stroke="#C4664A" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="256" cy="268" r="62" fill="#E5B48C" stroke="#3D3357" stroke-width="14"/>
+  <path d="M196 262 C196 200 316 200 316 262 C298 236 276 228 256 236 C236 228 214 236 196 262 Z" fill="#6B4532" stroke="#3D3357" stroke-width="10" stroke-linejoin="round"/>
+  <circle cx="234" cy="276" r="7" fill="#3D3357"/><circle cx="278" cy="276" r="7" fill="#3D3357"/>
+  <path d="M238 302 Q256 316 274 302" fill="none" stroke="#3D3357" stroke-width="8" stroke-linecap="round"/>
+  <path d="M176 408 C176 360 212 336 256 336 C300 336 336 360 336 408" fill="#E8794A" stroke="#3D3357" stroke-width="14" stroke-linejoin="round"/>
+</svg>

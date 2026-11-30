@@ -53,8 +53,10 @@ et ouvrir http://localhost:8000. Le dossier `build/` est ignoré par git.
 
 Sur un téléphone ou une tablette (navigateur Android ou iOS), l'autoload `Device` (`scripts/core/device.gd`) passe le jeu en **mode mobile**. Pour l'essayer sur ordinateur : `?mobile=1` à la fin de l'adresse de la version web, ou `godot --path . -- --mobile`.
 
-- **Taille** : en partie, l'interface est calculée pour un écran de 480 unités de haut au lieu de 720, pour rester lisible. Les écrans d'accueil, du quartier et de création gardent 720.
-- **Paysage** : en portrait, un voile demande de tourner le téléphone. Le menu du jeu et l'écran d'accueil proposent « Plein écran » (Android ; sur iPhone, Safari ne le permet pas).
+- **Taille** : l'interface est calculée pour un écran de 480 unités de haut au lieu de 720, pour rester lisible. Ce qui ne tient pas défile au doigt : sur l'écran du quartier, la carte et la fiche de l'emplacement ; à la création de famille, la famille et l'éditeur (sans le grand aperçu), la barre Retour / Emménager restant visible.
+- **Paysage** : en portrait, un voile demande de tourner le téléphone. Sur Android, le menu du jeu et l'écran d'accueil proposent « Plein écran » ; sur iPhone, Safari ne le permet pas.
+- **Installer comme une appli** : la version web est une appli web installable (réglages `progressive_web_app/*` de `export_presets.cfg`). On l'ajoute à l'écran d'accueil (Android : menu du navigateur, « Installer l'application » ; iPhone : Partager, « Sur l'écran d'accueil »). Elle s'ouvre alors en plein écran, en paysage, avec son icône (`assets/app/`). L'écran d'accueil du jeu rappelle comment faire tant qu'elle n'est pas installée.
+- **Mises à jour** : l'appli garde le jeu en cache pour se lancer vite. Quand une nouvelle version est publiée, un petit script de la page (`html/head_include`) la fait prendre au service worker et recharge la page, quelques secondes après l'ouverture.
 - **Gestes** :
   - toucher = cliquer ; le jeu agit quand le doigt se lève sans avoir glissé ;
   - en mode Vivre, glisser à un doigt fait défiler la caméra ;

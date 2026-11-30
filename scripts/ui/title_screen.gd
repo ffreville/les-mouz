@@ -114,7 +114,8 @@ func _header() -> Control:
 	faces.alignment = BoxContainer.ALIGNMENT_CENTER
 	faces.add_theme_constant_override("separation", -12)
 	for look in _family_looks():
-		var face := MouzPortrait.new(56)
+		# Sur téléphone, en-tête plus compact pour que la carte tienne en hauteur.
+		var face := MouzPortrait.new(40 if Device.mobile else 56)
 		face.appearance = look
 		face.background = Palette.PAPIER_2
 		face.ring_width = 3.0
@@ -125,7 +126,7 @@ func _header() -> Control:
 	logo.text = "Les Mouz"
 	logo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	logo.add_theme_font_override("font", HudTheme.font(HudTheme.BALOO, 800))
-	logo.add_theme_font_size_override("font_size", 60)
+	logo.add_theme_font_size_override("font_size", 44 if Device.mobile else 60)
 	logo.add_theme_constant_override("line_spacing", -10)
 	header.add_child(logo)
 	var subtitle := Label.new()
@@ -164,10 +165,14 @@ func _build_menu() -> void:
 	_menu.add_child(load_game)
 	if not has_slots:
 		_menu.add_child(_note("Aucune partie enregistrée pour l'instant."))
-	if Device.mobile:
+	if Device.can_go_fullscreen():
 		var full := _button("Plein écran", &"QuietButton", "plein_ecran")
 		full.pressed.connect(Device.toggle_fullscreen)
 		_menu.add_child(full)
+	if Device.install_hint() != "":
+		var hint := _note(Device.install_hint())
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_menu.add_child(hint)
 	# Dans un navigateur, « Quitter » ne ferme rien : on ferme l'onglet.
 	if not OS.has_feature("web"):
 		var quit := _button("Quitter", &"QuietButton", "quitter")

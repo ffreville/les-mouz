@@ -11,6 +11,26 @@ const MARGIN := 12.0
 const OPEN_ICON := preload("res://assets/icons/ink/deplier.svg")
 
 
+## Met `control` dans une zone qui défile au doigt, à sa place dans son parent (mêmes réglages de
+## taille). Renvoie la zone. Pour les écrans du quartier et de création, faits pour 720 de haut.
+static func scroll_wrap(control: Control, horizontal := false) -> ScrollContainer:
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if horizontal else ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.size_flags_horizontal = control.size_flags_horizontal
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_stretch_ratio = control.size_flags_stretch_ratio
+	scroll.custom_minimum_size.x = control.custom_minimum_size.x
+	var parent := control.get_parent()
+	var index := control.get_index()
+	parent.remove_child(control)
+	parent.add_child(scroll)
+	parent.move_child(scroll, index)
+	scroll.add_child(control)
+	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return scroll
+
+
 ## Applique la disposition mobile au HUD (après la construction de ses panneaux).
 static func apply(hud: Hud) -> void:
 	_fold_mouz_panel(hud)

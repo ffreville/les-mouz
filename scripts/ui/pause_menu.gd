@@ -91,7 +91,7 @@ func _build_buttons() -> void:
 		_buttons.add_child(line)
 	_add(_buttons, "Retour au quartier", &"SecondaryButton", _on_neighborhood_pressed, "emmenager")
 	_add(_buttons, "Menu principal", &"QuietButton", _on_title_pressed, "menu")
-	if Device.mobile:
+	if Device.can_go_fullscreen():
 		_add(_buttons, "Plein écran", &"QuietButton", Device.toggle_fullscreen, "plein_ecran")
 	# Dans un navigateur, « Quitter » ne ferme rien : on ferme l'onglet.
 	if not OS.has_feature("web"):
