@@ -3,13 +3,15 @@
 [ext_resource type="Script" path="res://scripts/objects/smart_object_definition.gd" id="1_object"]
 [ext_resource type="Script" path="res://scripts/objects/action_definition.gd" id="2_action"]
 [ext_resource type="Texture2D" path="res://assets/sprites/comptoir_nature.svg" id="3_sprite"]
+[ext_resource type="Texture2D" path="res://assets/sprites/comptoir_retro.svg" id="3_retro"]
+[ext_resource type="Texture2D" path="res://assets/sprites/comptoir_moderne.svg" id="3_moderne"]
 [ext_resource type="Resource" path="res://data/actions/tenir_boutique.tres" id="4_tenir_boutique"]
 
 [resource]
 script = ExtResource("1_object")
 id = &"comptoir"
 display_name = "Comptoir de boutique"
-sprites = Dictionary[StringName, Texture2D]({&"nature": ExtResource("3_sprite")})
+sprites = Dictionary[StringName, Texture2D]({&"nature": ExtResource("3_sprite"), &"retro": ExtResource("3_retro"), &"moderne": ExtResource("3_moderne")})
 size = Vector2i(2, 1)
 blocks_movement = true
 actions = Array[ExtResource("2_action")]([ExtResource("4_tenir_boutique")])

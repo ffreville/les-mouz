@@ -114,7 +114,7 @@ func _destination_for(action: QueuedAction) -> Vector2i:
 		var target := action.target_object
 		if not target.can_use(_character) or target.action_problem(action.definition, _character.world) != "":
 			return GridNavigation.NO_CELL
-		return navigation.closest_reachable(target.get_spots(navigation), here)
+		return navigation.closest_reachable(target.spots_for(action.definition, navigation), here)
 	# Action sociale : l'invité reste sur place, l'initiateur va à côté du partenaire.
 	if action.is_social_guest:
 		return here

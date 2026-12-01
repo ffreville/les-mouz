@@ -1365,3 +1365,64 @@ Les trois objets font 1 × 1 et existent dans les 3 collections. Les vues livré
 - Saisons : `printemps`, `ete`, `automne`, `hiver`, `bonhomme_neige`.
 
 Elles sont livrées en `encre` et en `blanc`, en 24 × 24.
+
+## Brief n° 10 · La boutique à la maison
+
+Planche de contrôle : `apercu_boutique.png`. Elle montre :
+
+- la boutique, avec Léa derrière la caisse, un client devant un présentoir et une cliente au comptoir ;
+- le comptoir et le présentoir garni dans les 3 collections ;
+- les 4 vues du présentoir garni ;
+- les produits, le client au cabas et les icônes.
+
+Les tailles et les noms sont aussi dans `tokens.json`, section `boutique`. Les noms de fichiers sont ceux que le jeu cherche déjà.
+
+### 1. Le comptoir (2 × 1)
+
+- **Fichiers** : `svg/sprites/comptoir_<collection>_<bas|haut|gauche|droite>.svg`. La vue `droite` est dessinée à part, parce que le comptoir n'est pas symétrique : la caisse est à droite vue du client.
+- **Vue de dessus** : `comptoir_<collection>.svg`, en 64 × 32.
+- **Vignettes** : `vignettes/comptoir_<collection>.svg`, en 104 × 72.
+- **Tailles** : 64 × 81 en vue `bas` et `haut`, 32 × 113 en vue `gauche` et `droite`. Le meuble fait 30 px de haut (un peu moins d'un mètre). Avec la caisse, la hauteur monte à 49 px.
+- **La face avant (`bas`) est le côté du client.** Le vendeur se tient sur la case de derrière, et on le voit au-dessus du plan.
+  - Côté client : la face décorée et l'afficheur de la caisse.
+  - Côté vendeur (`haut`) : deux niches avec des sacs en papier et un rouleau de ruban, l'écran et le clavier de la caisse.
+- **Une touche par collection** :
+
+| Collection | Façade | Objet posé sur le comptoir | Caisse |
+|---|---|---|---|
+| Nature | lames de bois et bande verte | panier de fruits | blanche |
+| Rétro | moutarde à deux panneaux arrondis et filets | sonnette dorée | bleu canard |
+| Moderne | blanche à bande bleue et plan ardoise | terminal de paiement | noire |
+
+### 2. Le présentoir (1 × 1)
+
+- **La forme** : une gondole à deux faces de 2 m de haut. Elle a 4 montants, un panneau central et 3 étagères ouvertes, avec un porte-étiquette de la couleur de la collection sur le chant de chaque étagère. Une enseigne est posée sur le dessus.
+- **Fichiers** : `svg/sprites/presentoir_<collection>_<bas|haut|gauche>.svg`. `droite` est le miroir de `gauche`. Il y a aussi la vue de dessus `presentoir_<collection>.svg` et la vignette.
+- **Les étagères** :
+  - L'image fait **32 × 96**, et non 32 × 64, sinon il n'y avait pas la place pour trois étagères ouvertes.
+  - Le jeu calcule la hauteur de chaque étagère en proportion de la hauteur de l'image, avec `H × (28 + 14 i) / 64`. Sur 96 px, cela donne **42, 63 et 84 px** depuis le haut de l'image, et ce sont exactement mes étagères. Tu n'as rien à changer dans `_draw_products()`.
+  - La règle vaut pour les 4 vues : le produit tombe sur l'étagère, près du bord avant.
+
+### 3. Les produits
+
+`svg/sprites/produit_<tableau|legumes|gateau>.svg`, en 16 × 14. Le jeu les pose par leur centre, à 6 px au-dessus de l'étagère, et le bas du dessin (y = 13) porte sur la planche.
+
+- `tableau` : un petit paysage dans un cadre en bois, sur ses pieds.
+- `legumes` : un panier en osier avec une tomate, une carotte et un chou.
+- `gateau` : un gâteau au glaçage rose et une cerise, sur son plateau.
+
+### 4. Le cabas des clients
+
+`svg/personnages/accessoire_client_adulte_<bas|haut|gauche>.svg`, en 32 × 64, avec les pieds à 48 px comme les calques du corps.
+
+- C'est un cabas moutarde porté à la main, d'où sortent un poireau et une tomate.
+- Il se pose par-dessus tous les calques du corps. `droite` est le miroir de `gauche`.
+
+### 5. Les icônes
+
+`boutique`, `prix`, `gateau`, `tableau` et `legumes`, en 24 × 24, en `encre` et en `blanc`.
+
+### 6. L'icône de l'appli
+
+- **Fichiers** : `app/icone.svg` (512 × 512, coins arrondis de rayon 112 compris) et `app/icone_512.png`. Pour la mettre en place, copie le SVG à la place de `assets/app/icone.svg`.
+- **Le dessin** : une maison de poche crème au toit rouge, avec une cheminée, sur un ciel moutarde et une bande d'herbe. Un Mouz sort la tête par la porte. Il n'y a que trois grandes masses (le toit, la maison, le visage), pour que l'icône reste lisible à 48 px. La planche la montre en 512, 96 et 48 px.

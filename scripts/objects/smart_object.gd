@@ -52,6 +52,10 @@ func setup(p_placed: PlacedObject, cell_size: int) -> void:
 		_update_front.call_deferred()
 	if definition.grows:
 		Garden.warm(definition)
+	# Produits de la boutique chargés avant d'être dessinés (sinon blancs à la première image).
+	if definition.id == Shop.DISPLAY:
+		for kind in Shop.PRODUCTS:
+			MouzLayers.texture(PRODUCT_PATH % kind)
 	# Vue « en marche » chargée avant d'être dessinée (sinon blanche à la première image).
 	if definition.id in Mishaps.SIGNALS:
 		definition.get_view(placed.get_collection(), placed.rotation, true)
@@ -240,6 +244,35 @@ func get_spots(navigation: GridNavigation) -> Array[Vector2i]:
 			if navigation.is_walkable(Vector2i(x, y)):
 				cells.append(Vector2i(x, y))
 	return cells
+
+
+## Cases juste devant l'objet (`front`, côté de sa face avant) ou juste derrière, d'où l'on peut
+## l'atteindre sans mur entre les deux (le comptoir : le client devant, le vendeur derrière).
+## Vide s'il n'y en a pas ; on se rabat alors sur `get_spots`.
+func side_spots(navigation: GridNavigation, front: bool) -> Array[Vector2i]:
+	var dirs: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+	var step := dirs[posmod(placed.rotation + (0 if front else 2), 4)]
+	var lot := world_lot()
+	var cells: Array[Vector2i] = []
+	for y in range(footprint.position.y, footprint.end.y):
+		for x in range(footprint.position.x, footprint.end.x):
+			var inside := Vector2i(x, y)
+			var outside := inside + step
+			if footprint.has_point(outside) or (lot != null and lot.blocks_passage(inside, outside, level)):
+				continue
+			var nav := Levels.nav(outside, level)
+			if navigation.is_walkable(nav):
+				cells.append(nav)
+	return cells
+
+
+## Où se tenir pour cette action : derrière le comptoir pour tenir la boutique, sinon tout autour.
+func spots_for(action: ActionDefinition, navigation: GridNavigation) -> Array[Vector2i]:
+	if definition.id == Shop.COUNTER and action == Shop.SELL_ACTION:
+		var behind := side_spots(navigation, false)
+		if not behind.is_empty():
+			return behind
+	return get_spots(navigation)
 
 
 ## Raison pour laquelle l'action n'est pas possible ici ("" si elle l'est).
@@ -437,7 +470,8 @@ func _draw_products() -> void:
 		return
 	var kinds := world.shop.shown_on(self)
 	for i in kinds.size():
-		# Étagères à 28, 42 et 56 px du haut d'une image de 64 px : le produit est posé dessus.
+		# Étagères aux 28, 42 et 56 / 64 de la hauteur de l'image (42, 63 et 84 px sur les 96 px du
+		# présentoir du brief n° 10) : le produit est posé dessus, centré 6 px plus haut.
 		var shelf_y := rect.position.y + rect.size.y * (28.0 + 14.0 * i) / 64.0
 		var center := Vector2(rect.get_center().x, shelf_y - 6.0)
 		var texture := MouzLayers.texture(PRODUCT_PATH % kinds[i])

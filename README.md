@@ -537,7 +537,13 @@ Un objet en panne se revend moitié moins cher. L'usure et le réparateur attend
    - **achat** : le client prend un produit au hasard ; il l'achète à 85 % des fois aux prix normaux, 95 % aux prix bas et 60 % aux prix élevés, plus 3 % par niveau de Charisme du vendeur.
 4. **Réputation** (0 à 100, 30 au départ) : +2 par vente aux prix normaux (+3 aux prix bas, +1 aux prix élevés), −1 quand un client hésite et repart, −3 quand personne n'encaisse pendant 30 minutes.
 
-Les présentoirs montrent les produits en stock (dessins provisoires en attendant `produit_<produit>.svg`). Le stock, les prix, l'ouverture, la réputation et les ventes du jour sont sauvegardés ; les clients ne le sont pas. Réglages : constantes en tête de `scripts/core/shop.gd`.
+Dessins du brief n° 10 (Claude Design) :
+- **comptoir** : 3 collections, avec une vue `droite` à part (la caisse est d'un côté). Le client se présente devant (côté face avant) et le vendeur se tient derrière (`SmartObject.side_spots`).
+- **présentoirs** : 32 × 96 px, à trois étagères garnies des produits en stock (`produit_<produit>.svg`).
+- **clients** : ils portent un cabas (`accessoire_client`).
+- **icônes** : celles de la boutique.
+
+L'icône de l'appli web vient aussi de ce brief (`assets/app/`). Le stock, les prix, l'ouverture, la réputation et les ventes du jour sont sauvegardés ; les clients ne le sont pas. Réglages : constantes en tête de `scripts/core/shop.gd`.
 
 ## Les coups durs
 

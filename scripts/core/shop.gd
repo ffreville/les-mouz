@@ -236,7 +236,12 @@ func customers() -> Array[Character]:
 ## Envoie le client à côté d'un objet. Faux si c'est impossible.
 func _walk(customer: Character, target: SmartObject) -> bool:
 	var navigation := world.navigation
-	var spots := target.get_spots(navigation)
+	# Au comptoir, le client se présente devant (côté face avant), le vendeur étant derrière.
+	var spots: Array[Vector2i] = []
+	if target.definition.id == COUNTER:
+		spots = target.side_spots(navigation, true)
+	if spots.is_empty():
+		spots = target.get_spots(navigation)
 	var taken := cashier()
 	if taken != null:
 		spots.erase(taken.get_cell())
@@ -387,7 +392,8 @@ func _on_object_displaced(placed: Resource) -> void:
 
 # --- Dessin des produits sur les présentoirs ------------------------------------------------
 
-## Les produits montrés sur un présentoir (les plus nombreux en stock), au plus `slots`.
+## Les produits montrés sur un présentoir, au plus `slots` (un par étagère ; le dessin est dans
+## SmartObject._draw_products).
 func shown_on(shelf: SmartObject, slots := 3) -> Array[StringName]:
 	var kinds: Array[StringName] = []
 	if stock.is_empty():
