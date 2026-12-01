@@ -32,7 +32,8 @@ const SEASON_TINT := {&"ete": Color(1.0, 0.98, 0.86), &"automne": Color(1.0, 0.7
 const PRODUCT_PATH := "res://assets/sprites/produit_%s.svg"
 ## Flammes dessinées par Claude Design (3 images), sinon dessinées ici.
 const FIRE_FRAMES := "res://assets/sprites/feu_%d.svg"
-const FIRE_FRAME_TIME := 0.14
+## 150 ms par image (brief n° 9) ; d'une case à l'autre, les images sont décalées.
+const FIRE_FRAME_TIME := 0.15
 const FLAME_OUTER := Color("#F08A24")
 const FLAME_INNER := Color("#FFD34D")
 const SMOKE := Color("#6E6680")
@@ -51,6 +52,9 @@ func setup(p_placed: PlacedObject, cell_size: int) -> void:
 		_update_front.call_deferred()
 	if definition.grows:
 		Garden.warm(definition)
+	# Vue « en marche » chargée avant d'être dessinée (sinon blanche à la première image).
+	if definition.id in Mishaps.SIGNALS:
+		definition.get_view(placed.get_collection(), placed.rotation, true)
 	queue_redraw()
 
 
@@ -213,7 +217,14 @@ func contains_point(world_position: Vector2) -> bool:
 
 ## « En marche » : utilisé, alimenté à distance ou allumé.
 func is_active() -> bool:
-	if Bills.cut and definition.id in Bills.ELECTRIC or placed.is_broken():
+	if placed.is_broken():
+		return false
+	# Le détecteur de fumée s'allume quand il y a le feu à son étage, l'alarme quand elle sonne
+	# (voir Mishaps). Ils marchent sur pile : la coupure d'électricité n'y change rien.
+	if definition.id in Mishaps.SIGNALS:
+		var world := _world()
+		return world != null and world.mishaps.signals(self)
+	if Bills.cut and definition.id in Bills.ELECTRIC:
 		return false
 	return not _users.is_empty() or not _powered_by.is_empty() or placed.switched_on
 
@@ -376,8 +387,9 @@ func _draw_fire() -> void:
 	if texture != null:
 		# Image de 32 px de large, posée sur le haut de l'objet, une par case de largeur.
 		for i in footprint.size.x:
-			var at := Vector2(rect.position.x + i * _cell_size, rect.position.y + rect.size.y * 0.3 - texture.get_height())
-			draw_texture(texture, at)
+			var frame := MouzLayers.texture(FIRE_FRAMES % ((_fire_frame + i) % 3 + 1))
+			var at := Vector2(rect.position.x + i * _cell_size, rect.position.y + rect.size.y * 0.3 - frame.get_height())
+			draw_texture(frame, at)
 		return
 	var base_y := rect.position.y + minf(rect.size.y * 0.35, 24.0)
 	var count := maxi(2, footprint.size.x * 2)

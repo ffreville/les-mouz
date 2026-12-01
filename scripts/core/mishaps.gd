@@ -58,8 +58,13 @@ const STEALABLE: Array[StringName] = [&"tele", &"ordinateur", &"console_jeux", &
 		&"machine_cafe", &"telescope", &"chevalet", &"horloge", &"lampe_pied", &"lampe_chevet", &"plante",
 		&"fauteuil", &"table_jeux", &"table_nuit"]
 const POLICE_REWARD := 100
-const BURGLAR_OUTFIT := Color("#3D3357")
-const BURGLAR_PANTS := Color("#2B2440")
+## Tenue du cambrioleur (brief n° 9) ; son bonnet, son masque et son sac sont un accessoire.
+const BURGLAR_OUTFIT := Color("#3A3550")
+const BURGLAR_PANTS := Color("#2E2A3A")
+## Objets qui s'allument pour prévenir : le détecteur (feu à son étage), l'alarme (cambrioleur).
+const SIGNALS: Array[StringName] = [&"detecteur_fumee", &"alarme"]
+## Durée de la sonnerie de l'alarme (minutes de jeu).
+const ALARM_MINUTES := 20.0
 ## Au-delà, il est reparti (minutes de jeu).
 const BURGLAR_MAX_MINUTES := 120.0
 
@@ -72,6 +77,8 @@ var neighbors_call_at := 0.0
 var last_burglary_day := 0
 ## Dernière nuit où l'on a tiré au sort un cambriolage.
 var checked_night := 0
+## Minute de jeu où l'alarme s'arrête de sonner (0 : elle ne sonne pas).
+var alarm_until := 0.0
 var _burglar: Character
 var _burglar_target: SmartObject
 var _burglary := Burglary.NONE
@@ -121,6 +128,7 @@ func start_fire(smart_object: SmartObject, character: Character = null, cause :=
 		return
 	var first := burning().is_empty()
 	smart_object.placed.fire = 0.01
+	_redraw_signals()
 	# Images des flammes chargées avant d'être dessinées (sinon blanches à la première image).
 	for frame in 3:
 		MouzLayers.texture(SmartObject.FIRE_FRAMES % (frame + 1))
@@ -157,12 +165,30 @@ func call_firemen(announce := true) -> void:
 		EventBus.notice.emit("Les pompiers arrivent dans %d minutes." % int(FIREMEN_DELAY))
 
 
+## Vrai si cet objet de sécurité doit être allumé : détecteur avec un feu à son étage, alarme
+## qui sonne.
+func signals(smart_object: SmartObject) -> bool:
+	if smart_object.definition.id == &"alarme":
+		return alarm_until > 0.0
+	for fire in burning():
+		if fire.level == smart_object.level:
+			return true
+	return false
+
+
+func _redraw_signals() -> void:
+	for smart_object in world.smart_objects:
+		if smart_object.definition.id in SIGNALS:
+			smart_object.queue_redraw()
+
+
 ## Éteint un objet : ce qui a brûlé tombe en panne.
 func extinguish(smart_object: SmartObject) -> void:
 	if not smart_object.placed.is_burning():
 		return
 	smart_object.placed.fire = 0.0
 	world.upkeep.break_object(smart_object, false)
+	_redraw_signals()
 	if burning().is_empty():
 		neighbors_call_at = 0.0
 
@@ -337,6 +363,8 @@ func is_burglar_here() -> bool:
 
 func _burglar_arrived() -> void:
 	if has_object(&"alarme"):
+		alarm_until = GameClock.total_minutes + ALARM_MINUTES
+		_redraw_signals()
 		Sfx.play(&"alerte")
 		Wallet.receive(POLICE_REWARD)
 		EventBus.notice.emit("L'alarme sonne : le cambrioleur s'enfuit les mains vides ! La police l'arrête et vous verse %s." \
@@ -403,6 +431,9 @@ func _on_minute_changed(day: int, hour: int, _minute: int) -> void:
 		if not burning().is_empty():
 			call_firemen(false)
 			EventBus.notice.emit("Les voisins ont vu la fumée et appelé les pompiers.")
+	if alarm_until > 0.0 and now >= alarm_until:
+		alarm_until = 0.0
+		_redraw_signals()
 	if firemen_at > 0.0 and now >= firemen_at:
 		_firemen_arrive()
 	_check_puddles()

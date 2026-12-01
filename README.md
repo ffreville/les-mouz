@@ -553,6 +553,12 @@ Les présentoirs montrent les produits en stock (dessins provisoires en attendan
 
 **Après le feu.** Ce qui a brûlé tombe en panne : on le répare ou on appelle le réparateur, comme pour l'usure. Un objet en feu ne propose plus que « Éteindre le feu », que l'autonomie ne choisit jamais : c'est au joueur d'agir.
 
+Dessins du brief n° 9 (Claude Design) :
+- **flammes** : `feu_1..3.svg`, 150 ms par image, décalées d'une case à l'autre ;
+- **détecteur, extincteur et alarme** : en 3 collections. Le détecteur s'allume (vue `_actif`) quand il y a le feu à son étage, et l'alarme sonne (écran rouge, ondes) pendant 20 minutes quand elle fait fuir un cambrioleur ;
+- **flaque** : `flaque.svg` ;
+- **cambrioleur** : un pull `#3A3550` et un accessoire bonnet, masque et sac (`personnages/accessoire_cambrioleur_adulte_<vue>.svg`).
+
 Le feu, les flaques, les pompiers attendus et la date du dernier cambriolage sont sauvegardés. Le cambrioleur ne l'est pas : une partie rechargée repart sans lui. Les factures à part (pompiers, dégâts des eaux) portent un libellé dans le menu des factures (`Bills.add_bill`). Réglages : constantes en tête de `scripts/core/mishaps.gd`.
 
 ## Les saisons et la météo
@@ -573,7 +579,14 @@ Le feu, les flaques, les pompiers attendus et la date du dernier cambriolage son
 | Bonhomme de neige | Avec assez de neige au sol, le téléphone du Mouz propose « Faire un bonhomme de neige » : il le monte dehors en 45 min (Plaisir +35), et le bonhomme fond avec la neige |
 | Foudre | Pendant un orage, la foudre peut tomber sur un arbre du jardin (4 % par heure) et y mettre le feu (voir « Les coups durs ») |
 
-La couche de neige est sauvegardée, et le temps se recalcule à partir de l'heure. Pour essayer un temps donné, `Weather.forced_kind = &"neige"` l'impose. Les dessins de saison (herbe, neige, arbre, bonhomme) sont provisoires en attendant le brief n° 9.
+La couche de neige est sauvegardée, et le temps se recalcule à partir de l'heure. Pour essayer un temps donné, `Weather.forced_kind = &"neige"` l'impose.
+
+Dessins du brief n° 9 (Claude Design) :
+- **herbe** : une tuile par saison (`floors/herbe_ete|automne|hiver.svg`, l'herbe habituelle au printemps) ;
+- **neige** : `floors/neige.svg`, posée de 35 % (premiers flocons) à 90 % (neige épaisse) d'opacité ;
+- **arbre** : une image par saison (`arbre_<collection>_<vue>_<saison>.svg`) ;
+- **bonhomme de neige** : `bonhomme_neige_nature_<vue>.svg` ;
+- **icônes** : celles du temps et des saisons.
 
 ## Les courses
 

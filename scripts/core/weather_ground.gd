@@ -44,7 +44,8 @@ func _draw() -> void:
 	var grass := MouzLayers.texture(GRASS_PATH % _season)
 	var tint: Color = GRASS_TINT.get(_season, Color.TRANSPARENT)
 	var snow_texture := MouzLayers.texture(SNOW_PATH)
-	var snow_alpha := clampf(_snow * 1.4, 0.0, 0.95)
+	# De 35 % (premiers flocons) à 90 % (neige épaisse), comme le demande le brief n° 9.
+	var snow_alpha := lerpf(0.35, 0.9, clampf(_snow, 0.0, 1.0)) if _snow > 0.02 else 0.0
 	# Autour du terrain : quatre bandes d'herbe.
 	var bands := [Rect2(outside.position, Vector2(outside.size.x, -outside.position.y)),
 			Rect2(Vector2(outside.position.x, area.end.y), Vector2(outside.size.x, outside.end.y - area.end.y)),
