@@ -22,8 +22,7 @@ func _initialize() -> void:
 	sm.create_family_for(target)
 	await _frames(15)
 	current_scene._on_next()
-	await _frames(20)
-	var world = current_scene.get_node("World")
+	var world = await _world()
 	print("emménagé : ", world.family.display_name(), " ; ", world.lot.objects.size(), " objets")
 	clock.set_speed(3)
 	var start: float = clock.total_minutes
@@ -38,8 +37,7 @@ func _initialize() -> void:
 		tall["household"] = {"family": neighborhood.random_family(RandomNumberGenerator.new()).to_dict(),
 				"funds": 5000, "moved_in_day": 1}
 	sm.play("lilas_3")
-	await _frames(20)
-	world = current_scene.get_node("World")
+	world = await _world()
 	var mouz = world.characters[0]
 	for character in world.characters:
 		character.brain.enabled = false
@@ -55,14 +53,23 @@ func _initialize() -> void:
 	sm.go_to_title()
 	await _frames(10)
 	sm.load_slot(slot)
-	await _frames(20)
-	world = current_scene.get_node_or_null("World")
+	world = await _world()
 	print("rechargé : ", world.family.display_name() if world else current_scene.name,
 			" ; Mouz à l'étage ", world.characters[0].level if world else -1)
 	sm.go_to_title()
 	await _frames(5)
 	sm.delete_slot(slot)
 	quit()
+
+
+## Attend que la maison soit chargée (le changement de scène prend plus ou moins d'images).
+func _world() -> Node:
+	for i in 300:
+		await process_frame
+		if current_scene != null and current_scene.has_node("World"):
+			await _frames(10)
+			return current_scene.get_node("World")
+	return null
 
 
 func _frames(count: int) -> void:
