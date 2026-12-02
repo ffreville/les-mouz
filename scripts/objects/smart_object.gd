@@ -28,6 +28,12 @@ var _fire_time := 0.0
 ## Objets qui changent avec les saisons, et leur teinte en attendant leurs dessins de saison.
 const SEASONAL: Array[StringName] = [&"arbre"]
 const SEASON_TINT := {&"ete": Color(1.0, 0.98, 0.86), &"automne": Color(1.0, 0.78, 0.5), &"hiver": Color(0.86, 0.88, 0.92)}
+## Côté où se tenir pour certaines actions : 1 devant (face avant), -1 derrière.
+const SIDES := {
+	[&"comptoir", &"tenir_boutique"]: -1,
+	[&"etal", &"vendre_marche"]: -1,
+	[&"rayon", &"faire_courses"]: 1,
+}
 ## Produits de la boutique sur les présentoirs (Claude Design), 16 × 14 environ.
 const PRODUCT_PATH := "res://assets/sprites/produit_%s.svg"
 ## Flammes dessinées par Claude Design (3 images), sinon dessinées ici.
@@ -266,12 +272,14 @@ func side_spots(navigation: GridNavigation, front: bool) -> Array[Vector2i]:
 	return cells
 
 
-## Où se tenir pour cette action : derrière le comptoir pour tenir la boutique, sinon tout autour.
+## Où se tenir pour cette action : derrière le comptoir ou l'étal pour vendre, devant le rayon pour
+## faire les courses, sinon tout autour (et tout autour aussi si ce côté est bloqué).
 func spots_for(action: ActionDefinition, navigation: GridNavigation) -> Array[Vector2i]:
-	if definition.id == Shop.COUNTER and action == Shop.SELL_ACTION:
-		var behind := side_spots(navigation, false)
-		if not behind.is_empty():
-			return behind
+	var side: int = SIDES.get([definition.id, action.id], 0)
+	if side != 0:
+		var cells := side_spots(navigation, side > 0)
+		if not cells.is_empty():
+			return cells
 	return get_spots(navigation)
 
 

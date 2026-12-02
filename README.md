@@ -570,7 +570,7 @@ Au bout de la rue, la **place des Tilleuls** a trois lieux publics, construits p
 - **Les voisins** : dans un lieu public, ils passent bien plus souvent que chez soi (`Visits`) : une chance sur deux toutes les 20 minutes, jusqu'à 4 à la fois, enfants compris. Un ou deux sont déjà en route à l'arrivée de la famille.
 - **Fermeture** : un lieu fermé est grisé dans le menu « Sortir ». À la fermeture, un message invite à rentrer, et ses actions ne sont plus possibles.
 
-Les rayons et les étals sont dessinés provisoirement en attendant le brief n° 11 (`docs/brief-claude-design-11.md`).
+Les rayons, les étals et les icônes (« Sortir », épicerie, parc, garde-manger) viennent du brief n° 11 de Claude Design. On fait les courses devant le rayon (côté face avant), et on vend derrière l'étal, sous son auvent (`SmartObject.SIDES`, comme le comptoir de la boutique).
 
 ## Les coups durs
 

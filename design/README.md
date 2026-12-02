@@ -1426,3 +1426,47 @@ Les tailles et les noms sont aussi dans `tokens.json`, section `boutique`. Les n
 
 - **Fichiers** : `app/icone.svg` (512 × 512, coins arrondis de rayon 112 compris) et `app/icone_512.png`. Pour la mettre en place, copie le SVG à la place de `assets/app/icone.svg`.
 - **Le dessin** : une maison de poche crème au toit rouge, avec une cheminée, sur un ciel moutarde et une bande d'herbe. Un Mouz sort la tête par la porte. Il n'y a que trois grandes masses (le toit, la maison, le visage), pour que l'icône reste lisible à 48 px. La planche la montre en 512, 96 et 48 px.
+
+## Brief n° 11 · Les lieux publics
+
+Planche de contrôle : `apercu_lieux_publics.png`. Elle montre :
+
+- l'épicerie, où la famille fait ses courses devant les rayons pendant que Léa paie à la caisse ;
+- le parc et son marché, avec trois étals garnis, Léa qui vend derrière l'étal du milieu et des clients au cabas ;
+- le rayon et l'étal dans leurs 4 vues.
+
+Les tailles et les noms sont aussi dans `tokens.json`, section `lieux_publics`. Les deux meubles n'existent qu'en collection `nature`.
+
+### 1. Le rayon d'épicerie (2 × 1)
+
+- **Fichiers** : `svg/sprites/rayon_nature_<bas|haut|gauche>.svg`. `droite` est le miroir de `gauche`. La vue de dessus est `rayon_nature.svg`, en 64 × 32.
+- **Tailles** : 64 × 96 en vue `bas` et `haut`, 32 × 128 en vue `gauche`. Le rayon fait 64 px de haut (2 m).
+- **La forme** : une étagère murale de 20 px de profondeur, posée au fond de la case. Elle a un fond en lambris et des côtés pleins.
+  - Ses étagères sont à z = 4, 18, 32 et 46. Une étiquette de prix blanche est posée sur le chant de chacune.
+  - Une bande verte de 7 px, à pois crème, est posée sur le dessus.
+- **La face avant (`bas`) est le côté où l'on se sert.** Elle est garnie sur deux rangs :
+  - en haut, des boîtes ;
+  - puis des bocaux ;
+  - puis des conserves et des bouteilles ;
+  - en bas, des fruits, des pains et une baguette.
+- **De dos (`haut`)**, on ne voit que le fond. **De profil**, on voit le côté plein et la bande du dessus.
+
+### 2. L'étal de marché (2 × 1)
+
+- **Fichiers** : `svg/sprites/etal_nature_<bas|haut|gauche>.svg`. `droite` est le miroir de `gauche`. La vue de dessus est `etal_nature.svg`, en 64 × 32.
+- **Tailles** : 64 × 142 en vue `bas` et `haut`, 32 × 174 en vue `gauche`.
+- **La forme** : une table nappée de blanc, avec une jupe à rayures vertes.
+  - Dessus, quatre cagettes : tomates, salades, pommes et oranges, carottes, aubergines et citrons.
+  - Chaque cagette a une petite ardoise de prix côté client.
+  - Quatre poteaux portent un auvent rayé rouge et blanc, avec un lambrequin festonné côté client.
+- **La face avant (`bas`) est le côté du client.** Le marchand se tient sur la case de derrière.
+- **L'auvent est haut exprès.** Il est à 104 px à l'avant et 110 px à l'arrière, soit un peu plus de 3 m. Avec un auvent à hauteur réelle (environ 2 m), le dessin de l'auvent couvrirait la tête du marchand, qui est dessiné avant l'étal parce qu'il se tient derrière. À cette hauteur, on le voit en entier sous l'auvent, comme sur la planche.
+
+### 3. Les icônes
+
+`sortir`, `epicerie`, `parc` et `garde_manger`, en 24 × 24, en `encre` et en `blanc` :
+
+- `sortir` : une flèche qui sort par une porte ;
+- `epicerie` : un caddie ;
+- `parc` : un arbre ;
+- `garde_manger` : un placard à trois étagères garnies.
