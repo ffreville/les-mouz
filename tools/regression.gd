@@ -27,7 +27,6 @@ func _initialize() -> void:
 	clock.set_speed(3)
 	var start: float = clock.total_minutes
 	while clock.total_minutes - start < 90:
-		clock.time_scale = 6.0
 		await process_frame
 	print("visiteurs : ", world.visitors.size())
 	sm.leave_to_neighborhood(world)
@@ -42,12 +41,13 @@ func _initialize() -> void:
 	for character in world.characters:
 		character.brain.enabled = false
 	mouz.queue.enqueue(queued_action.move_to(levels.nav(Vector2i(16, 12), 1)))
-	clock.set_speed(1)
-	for i in 6000:
-		clock.time_scale = 3.0
+	# Jeu accéléré, et assez d'images pour monter même s'il s'arrête discuter en chemin.
+	clock.set_speed(3)
+	for i in 20000:
 		await process_frame
 		if mouz.queue.is_empty() and not mouz.mover.is_moving():
 			break
+	clock.set_speed(1)
 	print("en haut : niveau ", mouz.level)
 	sm.save_current(world)
 	sm.go_to_title()
