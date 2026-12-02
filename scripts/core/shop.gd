@@ -185,7 +185,7 @@ func counter_options() -> Array:
 func crowd() -> float:
 	var desk := counter()
 	var shelves := displays()
-	if not open or desk == null or shelves.is_empty() or stock.is_empty():
+	if not open or desk == null or shelves.is_empty() or stock.is_empty() or world.outings.is_out():
 		return 0.0
 	var hour := GameClock.get_hour()
 	if hour < OPEN_HOURS.x or hour >= OPEN_HOURS.y:
@@ -300,6 +300,9 @@ func _produce(character: Character, definition: ActionDefinition) -> void:
 
 
 func _on_minute_changed(day: int, _hour: int, _minute: int) -> void:
+	# Monde en train d'être quitté (changement de scène) : l'horloge tourne encore une image.
+	if not is_inside_tree():
+		return
 	if sales_day != day:
 		sales_day = day
 		sales_today = 0

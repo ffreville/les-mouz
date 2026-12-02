@@ -9,3 +9,5 @@ extends Resource
 @export var empty_lot: Lot
 ## Nombre de familles tirées au hasard et installées dans des maisons à la création.
 @export var starting_families: int = 3
+## Les lieux publics (épicerie, café, parc et son marché), sur la place au bout de la rue.
+@export var public_places: Array[PlotDefinition] = []

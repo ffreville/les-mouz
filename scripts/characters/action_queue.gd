@@ -182,7 +182,8 @@ func _run(action: QueuedAction) -> void:
 		cancel(action)
 		return
 	# Les courses se paient au moment de s'y mettre.
-	if action.definition.cost > 0 and not Wallet.pay(action.definition.cost):
+	if action.definition.cost > 0 and not _character.world.outings.use_pantry(action.definition) \
+			and not Wallet.pay(action.definition.cost):
 		EventBus.notice.emit("%s : pas assez d'argent pour %s." % [_character.get_display_name(), action.definition.display_name.to_lower()])
 		cancel(action)
 		return

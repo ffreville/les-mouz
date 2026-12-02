@@ -34,6 +34,16 @@ func _ready() -> void:
 		_buttons[mode] = button
 	GameMode.mode_changed.connect(_on_mode_changed)
 	_on_mode_changed(GameMode.mode)
+	GameMode.editing_changed.connect(_on_editing_changed)
+	_on_editing_changed(GameMode.editing_allowed)
+
+
+## En sortie, Construire et Acheter sont grisés.
+func _on_editing_changed(allowed: bool) -> void:
+	for mode in [GameMode.Mode.BUILD, GameMode.Mode.BUY]:
+		_buttons[mode].disabled = not allowed
+		_buttons[mode].tooltip_text = "%s (F%d)" % [GameMode.NAMES[mode], mode + 1] if allowed \
+				else "Pas pendant une sortie : rentrez à la maison pour construire ou acheter."
 
 
 ## Version compacte (barre du haut trop étroite) : les icônes seules, le nom dans l'infobulle.

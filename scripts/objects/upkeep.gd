@@ -31,7 +31,8 @@ func setup(p_world: World) -> void:
 ## Usure pendant `minutes` d'utilisation (appelé par la file d'actions).
 func wear(smart_object: SmartObject, minutes: float) -> void:
 	var rate := smart_object.definition.wear_per_hour
-	if rate <= 0.0 or smart_object.placed.is_broken():
+	# Les objets d'un lieu public ne s'usent pas à cause de la famille.
+	if world.outings.is_out() or rate <= 0.0 or smart_object.placed.is_broken():
 		return
 	smart_object.placed.wear += rate * minutes / 60.0 * _rng.randf_range(0.5, 1.5)
 	if smart_object.placed.is_broken():
@@ -86,6 +87,9 @@ static func repair_chance(level: int) -> float:
 
 
 func _on_minute_changed(_day: int, _hour: int, _minute: int) -> void:
+	# Monde en train d'être quitté (changement de scène) : l'horloge tourne encore une image.
+	if not is_inside_tree():
+		return
 	for smart_object in world.smart_objects:
 		var placed := smart_object.placed
 		if placed.repair_at > 0.0 and GameClock.total_minutes >= placed.repair_at:
@@ -119,8 +123,8 @@ func _fix(smart_object: SmartObject) -> void:
 const ARTICLES := {&"alarme": "L'", &"aquarium": "L'", &"arbre": "L'", &"armoire": "L'", &"baignoire": "La ",
 		&"balancoire": "La ", &"barbecue": "Le ", &"bibliotheque": "La ", &"bureau": "Le ", &"canape": "Le ",
 		&"chaine_hifi": "La ", &"chaise": "La ", &"cheminee": "La ", &"chevalet": "Le ", &"coiffeuse": "La ",
-		&"commode": "La ", &"comptoir": "Le ", &"presentoir": "Le ", &"console_jeux": "La ", &"cuisiniere": "La ", &"detecteur_fumee": "Le ",
-		&"douche": "La ", &"echelle_piscine": "L'", &"escalier": "L'", &"evier": "L'", &"extincteur": "L'",
+		&"commode": "La ", &"comptoir": "Le ", &"presentoir": "Le ", &"rayon": "Le ", &"console_jeux": "La ", &"cuisiniere": "La ", &"detecteur_fumee": "Le ",
+		&"douche": "La ", &"echelle_piscine": "L'", &"escalier": "L'", &"etal": "L'", &"evier": "L'", &"extincteur": "L'",
 		&"fauteuil": "Le ", &"flaque": "La ", &"frigo": "Le ", &"hamac": "Le ", &"horloge": "L'",
 		&"lampe_chevet": "La ", &"lampe_pied": "La ", &"lavabo": "Le ", &"lave_vaisselle": "Le ", &"lit": "Le ",
 		&"lit_simple": "Le ", &"machine_cafe": "La ", &"machine_laver": "La ", &"massif_fleurs": "Le ",

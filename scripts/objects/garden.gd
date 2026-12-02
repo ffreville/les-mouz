@@ -59,6 +59,9 @@ static func stage(placed: PlacedObject) -> StringName:
 
 
 func _on_ticked(minutes: float) -> void:
+	# Monde en train d'être quitté (changement de scène) : l'horloge tourne encore une image.
+	if not is_inside_tree():
+		return
 	for smart_object in world.smart_objects:
 		var placed := smart_object.placed
 		if not placed.definition.grows:

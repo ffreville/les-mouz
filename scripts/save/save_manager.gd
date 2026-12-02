@@ -70,6 +70,7 @@ func load_slot(slot_id: String) -> bool:
 	current_slot = slot_id
 	current_name = data.get("meta", {}).get("name", slot_id)
 	neighborhood = data["neighborhood"]
+	Neighborhood.ensure_public(neighborhood)
 	GameClock.restore(float(data.get("clock", {}).get("total_minutes", 0.0)))
 	var plot_id: String = data.get("active_plot", "")
 	if Neighborhood.has_household(Neighborhood.plot(neighborhood, plot_id)):
@@ -119,6 +120,36 @@ func move_family(from_id: String, to_id: String) -> bool:
 ## Emplacement de la famille jouée ({} sans famille jouée).
 func active_plot_data() -> Dictionary:
 	return Neighborhood.plot(neighborhood, active_plot)
+
+
+## La famille part en sortie dans le lieu public `place_id` (voir Outings) : on enregistre la maison,
+## puis on la rejoue là-bas, `travel` minutes plus tard.
+func go_out(world: World, place_id: String, travel: float) -> void:
+	_travel(world, place_id, travel)
+
+
+## Retour de sortie : la famille rentre à la maison, `travel` minutes plus tard.
+func go_home(world: World, travel: float) -> void:
+	_travel(world, "", travel)
+
+
+func _travel(world: World, place_id: String, travel: float) -> void:
+	save_current(world)
+	var household: Dictionary = active_plot_data().get("household", {})
+	if household.is_empty():
+		return
+	if place_id != "":
+		household["outing"] = place_id
+	else:
+		household.erase("outing")
+	# On arrive par la rue : ni place ni caméra d'avant.
+	for entry in household.get("characters", []):
+		entry.erase("position")
+		entry.erase("level")
+	household.erase("camera")
+	GameClock.total_minutes += travel
+	_write_data(current_slot, current_name, _game_data())
+	play(active_plot)
 
 
 ## Quitte la famille jouée (enregistrée) pour l'écran du quartier.
@@ -179,7 +210,9 @@ func _write(slot_id: String, game_name: String, world: World) -> bool:
 	world.visits.store_relations()
 	var plot := active_plot_data()
 	if not plot.is_empty():
-		plot["lot"] = LotSerializer.to_data(world.lot)
+		# En sortie, le terrain chargé est celui du lieu public : la maison reste telle quelle.
+		if not world.outings.is_out():
+			plot["lot"] = LotSerializer.to_data(world.lot)
 		plot["household"].merge(WorldSerializer.household_data(world), true)
 	if not _write_data(slot_id, game_name, _game_data()):
 		return false

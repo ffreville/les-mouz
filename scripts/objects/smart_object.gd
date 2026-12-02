@@ -304,7 +304,11 @@ func action_problem(action: ActionDefinition, world: World) -> String:
 		power = world.bills.problem_for(action.nearby_object_id)
 	if power != "":
 		return power
-	if action.cost > 0 and not Wallet.can_afford(action.cost):
+	if definition.category == &"lieu":
+		var place := world.outings.problem_for(action)
+		if place != "":
+			return place
+	if action.cost > 0 and not Wallet.can_afford(action.cost) and not world.outings.covers(action):
 		return "pas assez d'argent"
 	match action.switch:
 		ActionDefinition.Switch.TURN_ON:

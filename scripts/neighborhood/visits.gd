@@ -8,6 +8,9 @@ extends Node
 ##  - Un visiteur vit sa vie chez vous (autonomie, sans dormir, se laver, cuisiner ni travailler),
 ##    discute avec la famille, puis rentre chez lui au bout de quelques heures, à VISIT_END_HOUR
 ##    au plus tard, ou quand on le raccompagne.
+## Dans un lieu public (sortie, voir Outings), les voisins passent bien plus souvent : PUBLIC_CHANCE
+## toutes les PUBLIC_EVERY minutes, jusqu'à PUBLIC_MAX à la fois, enfants compris ; un ou deux sont
+## déjà en route à l'arrivée de la famille.
 ## Les relations avec les voisins sont gardées dans le quartier : { "a/m|b/m": valeur }, où
 ## « a/m » désigne le membre m de la famille de l'emplacement a.
 ## Les visiteurs ne sont pas sauvegardés : une partie rechargée repart sans eux.
@@ -24,6 +27,10 @@ const MAX_VISITORS := 3
 ## Chance, chaque heure entre DROP_IN_HOURS, qu'un voisin passe sans prévenir (s'il n'y a personne).
 const DROP_IN_CHANCE := 0.08
 const DROP_IN_HOURS := Vector2i(10, 19)
+## Lieu public : fréquence et nombre de voisins croisés.
+const PUBLIC_EVERY := 20
+const PUBLIC_CHANCE := 0.5
+const PUBLIC_MAX := 4
 ## Au-delà, on considère qu'il est parti (minutes de jeu).
 const MAX_WALK_MINUTES := 20.0
 ## Les visiteurs ne font pas ça chez les autres (besoins que ces actions remplissent).
@@ -47,6 +54,9 @@ func setup(p_world: World, just_moved_in: bool) -> void:
 	EventBus.action_cancelled.connect(_on_action_ended)
 	if just_moved_in:
 		_welcome()
+	elif _public():
+		for i in _rng.randi_range(1, 2):
+			_drop_in_public(GameClock.total_minutes + _rng.randf_range(5.0, 25.0))
 
 
 # --- Les voisins ------------------------------------------------------------------------
@@ -112,6 +122,9 @@ func ref_of(character: Character) -> String:
 # --- Arrivées et départs -----------------------------------------------------------------
 
 func _on_minute_changed(_day: int, hour: int, minute: int) -> void:
+	# Monde en train d'être quitté (changement de scène) : l'horloge tourne encore une image.
+	if not is_inside_tree():
+		return
 	var now := GameClock.total_minutes
 	for arrival in _pending.duplicate():
 		if now >= arrival["at"]:
@@ -124,9 +137,28 @@ func _on_minute_changed(_day: int, hour: int, minute: int) -> void:
 				send_home(visitor)
 		elif now - stay["leave_started"] > MAX_WALK_MINUTES:
 			_remove(visitor)
-	if minute == 0 and hour >= DROP_IN_HOURS.x and hour <= DROP_IN_HOURS.y and _stays.is_empty() \
+	if _public():
+		if minute % PUBLIC_EVERY == 0 and hour >= VISIT_START_HOUR and hour < LAST_INVITE_HOUR \
+				and _rng.randf() < PUBLIC_CHANCE:
+			_drop_in_public(now)
+	elif minute == 0 and hour >= DROP_IN_HOURS.x and hour <= DROP_IN_HOURS.y and _stays.is_empty() \
 			and _pending.is_empty() and _rng.randf() < DROP_IN_CHANCE:
 		_drop_in()
+
+
+func _public() -> bool:
+	return world.outings.is_out()
+
+
+## Lieu public : un voisin de plus arrive à `at` (s'il reste de la place).
+func _drop_in_public(at: float) -> void:
+	if _stays.size() + _pending.size() >= PUBLIC_MAX or not world.use_save:
+		return
+	var candidates := neighbors().filter(func(n: Dictionary) -> bool: return not is_here_or_coming(n["ref"]))
+	if candidates.is_empty():
+		return
+	var neighbor: Dictionary = candidates[_rng.randi_range(0, candidates.size() - 1)]
+	_pending.append({"ref": neighbor["ref"], "at": at})
 
 
 ## Un voisin (pas un enfant) passe sans prévenir.
@@ -187,7 +219,10 @@ func _arrive(ref: String) -> void:
 	visitor.brain.enabled = true
 	visitor.queue.enqueue(QueuedAction.move_to(world.navigation.nearest_walkable(world.lot.spawn_cells[0])))
 	Sfx.play(&"porte")
-	EventBus.notice.emit("%s %s vient vous rendre visite." % [neighbor["first_name"], _family_part(neighbor)])
+	if _public():
+		EventBus.notice.emit("%s %s est là aussi." % [neighbor["first_name"], _family_part(neighbor)])
+	else:
+		EventBus.notice.emit("%s %s vient vous rendre visite." % [neighbor["first_name"], _family_part(neighbor)])
 	EventBus.visitor_arrived.emit(visitor)
 
 

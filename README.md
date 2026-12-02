@@ -545,6 +545,33 @@ Dessins du brief n° 10 (Claude Design) :
 
 L'icône de l'appli web vient aussi de ce brief (`assets/app/`). Le stock, les prix, l'ouverture, la réputation et les ventes du jour sont sauvegardés ; les clients ne le sont pas. Réglages : constantes en tête de `scripts/core/shop.gd`.
 
+## Les lieux publics
+
+Au bout de la rue, la **place des Tilleuls** a trois lieux publics, construits par `tools/construire_lieux.gd` (`data/quartier/lieux/`). Personne n'y habite. Ils sont ajoutés à chaque quartier, anciens compris, et leur terrain est remis à jour à chaque chargement (`Neighborhood.ensure_public`). L'écran du quartier les montre sous les maisons.
+
+**Sortir.** Le téléphone d'un Mouz propose « Sortir en famille… ».
+- **Trajet** : toute la famille part pour le lieu choisi et y arrive 15 minutes plus tard (`Outings`, `scripts/core/outings.gd`).
+- **Retour** : sur place, le téléphone propose « Rentrer à la maison ».
+- **Sauvegarde** : la sortie est sauvegardée. Une partie rechargée reprend dans le lieu public.
+- **Pendant la sortie** :
+  - la maison attend et rien n'y bouge ;
+  - Construire et Acheter sont grisés ;
+  - pas de coups durs, et les objets du lieu ne s'usent pas ;
+  - les factures continuent de compter la maison.
+
+| Lieu | Horaires | Ce qu'on y fait |
+|---|---|---|
+| L'Épicerie du coin | 8 h – 20 h | « Faire les courses » (rayon, 20 min, 40 Mz) : 10 portions au garde-manger (30 au plus) |
+| Le Café des Lilas | 7 h – 23 h | Café, tables, jeux de société, piano, chaîne hi-fi, terrasse |
+| Le Parc et son marché | toujours ouvert | Balançoire, hamac, télescope, fleurs ; « Vendre au marché » (étal, 1 h, Charisme) |
+
+- **Le garde-manger** : à la maison, un repas qui coûte de l'argent prend une portion à la place. Le menu l'indique (« garde-manger (9) »). Une portion revient à 4 Mz, contre 3 à 20 Mz pour un repas payé. Quand il est vide, un message le dit.
+- **Le marché** : il vend 2 produits du stock de la boutique par séance, plus 1 tous les 3 niveaux de Charisme, au prix normal moins 10 %, sans attendre de clients.
+- **Les voisins** : dans un lieu public, ils passent bien plus souvent que chez soi (`Visits`) : une chance sur deux toutes les 20 minutes, jusqu'à 4 à la fois, enfants compris. Un ou deux sont déjà en route à l'arrivée de la famille.
+- **Fermeture** : un lieu fermé est grisé dans le menu « Sortir ». À la fermeture, un message invite à rentrer, et ses actions ne sont plus possibles.
+
+Les rayons et les étals sont dessinés provisoirement en attendant le brief n° 11 (`docs/brief-claude-design-11.md`).
+
 ## Les coups durs
 
 `Mishaps` (`scripts/core/mishaps.gd`, enfant du monde) fait arriver trois sortes de malheurs. Les objets qui en protègent sont dans la nouvelle catégorie **Sécurité** du catalogue.

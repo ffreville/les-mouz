@@ -346,6 +346,9 @@ func _warm_season() -> void:
 # --- Horloge --------------------------------------------------------------------------------
 
 func _on_ticked(minutes: float) -> void:
+	# Monde en train d'être quitté (changement de scène) : l'horloge tourne encore une image.
+	if not is_inside_tree():
+		return
 	var now_kind := kind()
 	var now_season := season()
 	if now_season != _season:

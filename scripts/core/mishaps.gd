@@ -406,6 +406,12 @@ func _end_burglary() -> void:
 # --- Horloge et actions --------------------------------------------------------------------
 
 func _on_ticked(game_minutes: float) -> void:
+	# Monde en train d'être quitté (changement de scène) : l'horloge tourne encore une image.
+	if not is_inside_tree():
+		return
+	# En sortie, pas de coups durs : ni feu, ni fuite, ni cambriolage.
+	if world.outings.is_out():
+		return
 	for action in _fire_plans.keys():
 		if action.state == QueuedAction.State.RUNNING and action.elapsed_minutes >= _fire_plans[action]:
 			var cook: Character = _cook_of(action)
@@ -425,6 +431,12 @@ func _on_ticked(game_minutes: float) -> void:
 
 
 func _on_minute_changed(day: int, hour: int, _minute: int) -> void:
+	# Monde en train d'être quitté (changement de scène) : l'horloge tourne encore une image.
+	if not is_inside_tree():
+		return
+	# En sortie, pas de coups durs : ni feu, ni fuite, ni cambriolage.
+	if world.outings.is_out():
+		return
 	var now := GameClock.total_minutes
 	if neighbors_call_at > 0.0 and now >= neighbors_call_at:
 		neighbors_call_at = 0.0
@@ -450,6 +462,9 @@ func _on_minute_changed(day: int, hour: int, _minute: int) -> void:
 
 
 func _on_action_started(character: Node, action: RefCounted) -> void:
+	# En sortie, pas de coups durs : ni feu, ni fuite, ni cambriolage.
+	if world.outings.is_out():
+		return
 	var queued := action as QueuedAction
 	if queued.target_object == null or not queued.target_object.definition.id in FIRE_OBJECTS:
 		return
@@ -460,6 +475,9 @@ func _on_action_started(character: Node, action: RefCounted) -> void:
 
 
 func _on_action_finished(character: Node, action: RefCounted) -> void:
+	# En sortie, pas de coups durs : ni feu, ni fuite, ni cambriolage.
+	if world.outings.is_out():
+		return
 	var queued := action as QueuedAction
 	_fire_plans.erase(queued)
 	if character == _burglar and queued == _burglar_move:

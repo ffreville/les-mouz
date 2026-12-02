@@ -21,6 +21,8 @@ const ROAD_LINE := Color("#F3EDE2")
 const AGE_NAMES := {&"enfant": "Enfant", &"ado": "Ado", &"adulte": "Adulte", &"aine": "Aîné·e"}
 
 var _plots: Array = []
+## Les lieux publics, sur la place au bout de la rue.
+var _places: Array = []
 var _lots: Dictionary = {}
 var _cards: Dictionary = {}
 var _selected := ""
@@ -36,8 +38,9 @@ func _ready() -> void:
 	if SaveManager.neighborhood.is_empty():
 		SaveManager.go_to_title.call_deferred()
 		return
-	_plots = SaveManager.neighborhood.get("plots", [])
-	for plot in _plots:
+	_plots = Neighborhood.homes(SaveManager.neighborhood)
+	_places = Neighborhood.public_places(SaveManager.neighborhood)
+	for plot in _plots + _places:
 		_lots[plot["id"]] = LotSerializer.from_data(plot["lot"])
 	var grass := TextureRect.new()
 	grass.texture = GRASS
@@ -63,9 +66,9 @@ func _ready() -> void:
 	_side.add_theme_constant_override("separation", 10)
 	side_panel.add_child(_side)
 	body.add_child(side_panel)
-	# Sur téléphone, la carte et la fiche défilent au doigt.
+	# La carte défile (la place des lieux publics passe sous les maisons) ; sur téléphone, la fiche aussi.
+	MobileLayout.scroll_wrap(body.get_child(0), true)
 	if Device.mobile:
-		MobileLayout.scroll_wrap(body.get_child(0), true)
 		MobileLayout.scroll_wrap(_side)
 	_select(_first_selection())
 
@@ -125,6 +128,12 @@ func _map() -> Control:
 	column.add_child(_row(_plots.slice(0, half)))
 	column.add_child(_road(half))
 	column.add_child(_row(_plots.slice(half)))
+	if not _places.is_empty():
+		var square := _label("PLACE DES TILLEULS · LIEUX PUBLICS", &"SectionTitle", 12)
+		square.custom_minimum_size.y = 34
+		square.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		column.add_child(square)
+		column.add_child(_row(_places))
 	return center
 
 
@@ -187,6 +196,8 @@ func _plot_card(plot: Dictionary) -> Button:
 
 ## « Famille Martin », « À vendre · 10 500 Mz », « Terrain libre ».
 func _status_text(plot: Dictionary) -> String:
+	if Neighborhood.is_public(plot):
+		return "Lieu public · %s" % Outings.KIND_NAMES.get(StringName(plot["public"]), "")
 	if Neighborhood.has_household(plot):
 		return Family.from_dict(plot["household"]["family"]).display_name()
 	if plot["house_name"] != "":
@@ -223,7 +234,9 @@ func _select(plot_id: String) -> void:
 	# Pendant un déménagement, le devis prend de la place : le plan rétrécit.
 	frame.add_child(LotPlan.new(lot, SIDE_PLAN if _moving_from == "" else Vector2(SIDE_PLAN.x, 140)))
 	_side.add_child(frame)
-	if _moving_from != "":
+	if Neighborhood.is_public(plot):
+		_place_details(plot)
+	elif _moving_from != "":
 		_move_details(plot)
 	elif Neighborhood.has_household(plot):
 		_household_details(plot)
@@ -318,6 +331,12 @@ func _move_details(plot: Dictionary) -> void:
 		_side.add_child(confirm)
 
 
+## Fiche d'un lieu public : ce qu'on y fait, et comment y aller.
+func _place_details(plot: Dictionary) -> void:
+	_side.add_child(_wrapped(Outings.DESCRIPTIONS.get(StringName(plot["public"]), "")))
+	_side.add_child(_wrapped("Pour y aller : joue une famille, touche un de ses Mouz, puis « Sortir »."))
+
+
 func _sale_details(plot: Dictionary) -> void:
 	var price := int(plot["price"])
 	if plot["house_name"] != "":
@@ -339,6 +358,8 @@ func _sale_details(plot: Dictionary) -> void:
 ## Jouer la famille de l'emplacement, ou y faire emménager une nouvelle famille.
 func _activate(plot_id: String) -> void:
 	var plot := Neighborhood.plot(SaveManager.neighborhood, plot_id)
+	if Neighborhood.is_public(plot):
+		return
 	if Neighborhood.has_household(plot):
 		SaveManager.play(plot_id)
 	elif int(plot.get("price", 0)) <= Wallet.settings.start_funds:

@@ -44,6 +44,11 @@ func setup(p_world: World) -> void:
 
 ## Valeur de la maison : ce qu'ont coûté ses murs, sols, ouvertures et objets, à tous les étages.
 func house_value() -> int:
+	# En sortie, le terrain chargé est celui du lieu public : on compte celui de la maison.
+	if world.outings.is_out():
+		var home := SaveManager.active_plot_data()
+		if not home.is_empty():
+			return Neighborhood.lot_value(LotSerializer.from_data(home["lot"]))
 	return Neighborhood.lot_value(world.lot)
 
 
@@ -90,10 +95,16 @@ func pay_all() -> bool:
 
 ## Pourquoi l'objet `object_id` ne peut pas servir ("" s'il le peut).
 func problem_for(object_id: StringName) -> String:
+	# En sortie, les objets du lieu public ne dépendent pas de l'électricité de la famille.
+	if world.outings.is_out():
+		return ""
 	return "électricité coupée" if power_cut and object_id in ELECTRIC else ""
 
 
 func _on_minute_changed(day: int, hour: int, _minute: int) -> void:
+	# Monde en train d'être quitté (changement de scène) : l'horloge tourne encore une image.
+	if not is_inside_tree():
+		return
 	if hour < BILL_HOUR:
 		return
 	if day % BILL_INTERVAL == 0 and day != last_bill_day:

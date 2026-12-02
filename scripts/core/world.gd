@@ -56,6 +56,8 @@ var mishaps := Mishaps.new()
 var weather := Weather.new()
 ## La boutique de la maison.
 var shop := Shop.new()
+## Sorties dans les lieux publics, garde-manger.
+var outings := Outings.new()
 ## Le temps dessiné : saison et neige au sol, pluie et neige qui tombent.
 var weather_ground := WeatherGround.new()
 var weather_sky := WeatherSky.new()
@@ -76,6 +78,7 @@ var weather_sky := WeatherSky.new()
 
 func _ready() -> void:
 	Music.enter_game()
+	add_child(outings)
 	add_child(day_night)
 	add_child(bills)
 	bills.setup(self)
@@ -85,8 +88,15 @@ func _ready() -> void:
 	var household: Dictionary = plot.get("household", {})
 	var played_before := household.has("characters")
 	var profiles := character_profiles
+	# En sortie (voir Outings), la famille est dans un lieu public : on charge son terrain.
+	var outing: String = household.get("outing", "")
+	var place := Neighborhood.plot(SaveManager.neighborhood, outing) if outing != "" else {}
+	if place.is_empty():
+		outing = ""
+	GameMode.editing_allowed = outing == ""
+	outings.setup(self, outing)
 	if not plot.is_empty():
-		lot = LotSerializer.from_data(plot["lot"])
+		lot = LotSerializer.from_data(place["lot"] if outing != "" else plot["lot"])
 		Wallet.set_funds(int(household.get("funds", Wallet.settings.start_funds)))
 		family = Family.from_dict(household.get("family", {}))
 		profiles = family.make_profiles()

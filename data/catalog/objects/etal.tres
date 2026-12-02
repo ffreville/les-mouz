@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SmartObjectDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/smart_object_definition.gd" id="1_object"]
+[ext_resource type="Script" path="res://scripts/objects/action_definition.gd" id="2_action"]
+[ext_resource type="Texture2D" path="res://assets/sprites/etal_nature.svg" id="3_sprite"]
+[ext_resource type="Resource" path="res://data/actions/vendre_marche.tres" id="4_vendre_marche"]
+
+[resource]
+script = ExtResource("1_object")
+id = &"etal"
+display_name = "Étal du marché"
+sprites = Dictionary[StringName, Texture2D]({&"nature": ExtResource("3_sprite")})
+size = Vector2i(2, 1)
+blocks_movement = true
+actions = Array[ExtResource("2_action")]([ExtResource("4_vendre_marche")])
+capacity = 2
+price = 0
+category = &"lieu"

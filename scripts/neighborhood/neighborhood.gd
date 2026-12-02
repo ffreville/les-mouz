@@ -9,6 +9,8 @@ extends RefCounted
 ##   { "family" (Family.to_dict), "funds", "moved_in_day",
 ##     et, une fois joué : "characters", "bills", "selected", "camera" (voir WorldSerializer) }
 ## Chaque famille a son argent ; l'heure est commune à tout le quartier.
+## Les lieux publics (épicerie, café, parc) sont des emplacements avec "public" (leur sorte) : personne
+## n'y habite, on y va en sortie (voir Outings). Ils sont ajoutés à tout quartier (`ensure_public`).
 
 const DEFINITION := "res://data/quartier/quartier.tres"
 const ECONOMY := "res://data/settings/economy_settings.tres"
@@ -56,7 +58,39 @@ static func create(rng: RandomNumberGenerator, families := true) -> Dictionary:
 			# Une famille déjà installée a payé sa maison et garde de quoi voir venir.
 			var funds := maxi(start_funds() - int(plot["price"]), 2000) + rng.randi_range(0, 20) * 100
 			plot["household"] = {"family": family.to_dict(), "funds": funds, "moved_in_day": 0}
+	# Les lieux publics, après les familles (personne n'y emménage).
+	ensure_public(data)
 	return data
+
+
+## Ajoute au quartier les lieux publics qui lui manquent (anciennes parties), et remet leur terrain à
+## jour d'après le jeu (on ne les modifie pas en jouant).
+static func ensure_public(data: Dictionary) -> void:
+	var definition: NeighborhoodDefinition = load(DEFINITION)
+	for place in definition.public_places:
+		var entry := plot(data, String(place.id))
+		if entry.is_empty():
+			entry = {"id": String(place.id), "household": {}}
+			data["plots"].append(entry)
+		entry["address"] = place.address
+		entry["house_name"] = place.house_name
+		entry["public"] = String(place.public)
+		entry["price"] = 0
+		entry["lot"] = LotSerializer.to_data(place.lot)
+
+
+static func is_public(plot_data: Dictionary) -> bool:
+	return plot_data.get("public", "") != ""
+
+
+## Les emplacements où l'on peut habiter (sans les lieux publics).
+static func homes(data: Dictionary) -> Array:
+	return data.get("plots", []).filter(func(p: Dictionary) -> bool: return not is_public(p))
+
+
+## Les lieux publics du quartier.
+static func public_places(data: Dictionary) -> Array:
+	return data.get("plots", []).filter(func(p: Dictionary) -> bool: return is_public(p))
 
 
 ## Budget d'une famille qui arrive dans le quartier.
@@ -99,6 +133,9 @@ static func move_quote(data: Dictionary, from_id: String, to_id: String) -> Dict
 		return quote
 	if has_household(to):
 		quote["problem"] = "Une famille vit déjà ici."
+		return quote
+	if is_public(to):
+		quote["problem"] = "C'est un lieu public : on ne peut pas y habiter."
 		return quote
 	quote["sale"] = sale_value(from)
 	quote["price"] = int(to["price"])

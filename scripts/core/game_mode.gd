@@ -11,6 +11,7 @@ enum Mode { LIVE, BUILD, BUY }
 enum WallMode { FULL, CUTAWAY, LOW }
 
 signal mode_changed(mode: Mode)
+signal editing_changed(allowed: bool)
 signal wall_mode_changed(wall_mode: WallMode)
 ## Le toit est affiché ou masqué.
 signal roof_changed(shown: bool)
@@ -20,6 +21,11 @@ const WALL_MODE_NAMES := {WallMode.FULL: "Murs pleins", WallMode.CUTAWAY: "Murs 
 		WallMode.LOW: "Murs baissés"}
 
 var mode: Mode = Mode.LIVE
+## Faux pendant une sortie dans un lieu public : on n'y construit ni n'achète (voir Outings).
+var editing_allowed := true:
+	set(value):
+		editing_allowed = value
+		editing_changed.emit(value)
 ## Hauteur des murs en mode Vivre.
 var wall_mode: WallMode = WallMode.CUTAWAY
 ## Toit affiché en mode Vivre.
@@ -62,7 +68,7 @@ func set_show_roof(value: bool) -> void:
 
 
 func set_mode(new_mode: Mode) -> void:
-	if new_mode == mode:
+	if new_mode == mode or (new_mode != Mode.LIVE and not editing_allowed):
 		return
 	if mode == Mode.LIVE:
 		_speed_before_edit = GameClock.speed_index

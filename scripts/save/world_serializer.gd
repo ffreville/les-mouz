@@ -39,6 +39,7 @@ static func household_data(world: World) -> Dictionary:
 		"mishaps": world.mishaps.to_dict(),
 		"weather": world.weather.to_dict(),
 		"shop": world.shop.to_dict(),
+		"outings": world.outings.to_dict(),
 		"selected": String(selected.profile.id) if selected != null else "",
 		"camera": {"position": [world.camera.position.x, world.camera.position.y], "zoom": world.camera.zoom.x},
 	}
@@ -72,6 +73,7 @@ static func apply_to_world(world: World, data: Dictionary) -> void:
 	world.mishaps.restore(data.get("mishaps", {}))
 	world.weather.restore(data.get("weather", {}))
 	world.shop.restore(data.get("shop", {}))
+	world.outings.restore(data.get("outings", {}))
 	if by_id.has(data.get("selected", "")):
 		world.selection.select.call_deferred(by_id[data["selected"]])
 	var camera: Dictionary = data.get("camera", {})

@@ -68,6 +68,8 @@ func _open_object_menu(actor: Character, smart_object: SmartObject, screen_posit
 		var label := action.display_name
 		if problem != "":
 			label += " (%s)" % problem
+		elif world.outings.covers(action):
+			label += " · garde-manger (%d)" % world.outings.pantry
 		elif action.cost > 0:
 			label += " · −%s" % Palette.format_mz(action.cost)
 		elif action.earns():
@@ -131,7 +133,20 @@ func _open_phone_menu(actor: Character, screen_position: Vector2) -> void:
 			"disabled": problem != "",
 			"callback": world.weather.build_snowman.bind(actor),
 		})
-	if not world.visits.neighbors().is_empty():
+	if world.outings.is_out():
+		options.append({
+			"label": "Rentrer à la maison",
+			"icon": load("res://assets/icons/ink/emmenager.svg"),
+			"callback": world.outings.go_home,
+		})
+	elif not Neighborhood.public_places(SaveManager.neighborhood).is_empty():
+		options.append({
+			"label": "Sortir en famille…",
+			"icon": load("res://assets/icons/ink/sortir.svg") if ResourceLoader.exists("res://assets/icons/ink/sortir.svg") \
+					else load("res://assets/icons/ink/quitter.svg"),
+			"callback": func() -> void: _open_outing_menu.call_deferred(actor, screen_position),
+		})
+	if not world.visits.neighbors().is_empty() and not world.outings.is_out():
 		options.append({
 			"label": "Inviter un voisin…",
 			"icon": load("res://assets/icons/ink/discuter.svg"),
@@ -144,6 +159,20 @@ func _open_phone_menu(actor: Character, screen_position: Vector2) -> void:
 			"callback": actor.job.quit,
 		})
 	EventBus.context_menu_requested.emit(actor.get_display_name(), options, screen_position)
+
+
+## Les lieux publics où emmener la famille (toute la famille part ensemble).
+func _open_outing_menu(_actor: Character, screen_position: Vector2) -> void:
+	var options: Array = []
+	for place in world.outings.places():
+		options.append({
+			"label": "%s%s" % [place["name"], " (%s)" % place["problem"] if place["problem"] != "" else ""],
+			"icon": Outings.icon(place["kind"]),
+			"disabled": place["problem"] != "",
+			"callback": world.outings.go_out.bind(place["id"]),
+		})
+	options.append({"label": "Toute la famille y va (%d min de trajet)." % int(Outings.TRAVEL_MINUTES), "disabled": true})
+	EventBus.context_menu_requested.emit("Sortir en famille", options, screen_position)
 
 
 ## Les voisins du quartier, avec la relation de `actor` et ce qui empêche de les inviter.

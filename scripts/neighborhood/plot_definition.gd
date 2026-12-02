@@ -10,3 +10,6 @@ extends Resource
 @export var house_name: String = ""
 ## Maison déjà construite et meublée, ou null pour un terrain libre (`NeighborhoodDefinition.empty_lot`).
 @export var lot: Lot
+## Lieu public (`epicerie`, `cafe`, `parc`) : on n'y habite pas, on y va en sortie (voir Outings).
+## Vide pour un emplacement où l'on peut habiter.
+@export var public: StringName = &""
