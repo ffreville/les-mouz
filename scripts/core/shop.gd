@@ -46,6 +46,9 @@ const PAY_MINUTES := 3.0
 const CHARISMA_BUY := 0.03
 const DISAPPOINTED := -3.0
 const START_REPUTATION := 30.0
+## Chaque boutique d'habitants du quartier retire cette part des clients (au plus RIVAL_MAX).
+const RIVAL_SHARE := 0.15
+const RIVAL_MAX := 0.45
 ## Au-delà, un client est reparti quoi qu'il arrive (minutes de jeu).
 const CUSTOMER_MAX_MINUTES := 120.0
 
@@ -139,6 +142,11 @@ func set_prices(value: Prices) -> void:
 	changed.emit()
 
 
+## Boutiques concurrentes : celles des habitants du quartier (voir NeighborhoodLife).
+func rivals() -> int:
+	return NeighborhoodLife.rival_shops(SaveManager.neighborhood, SaveManager.active_plot) if world.use_save else 0
+
+
 ## Le Mouz qui tient la caisse en ce moment, ou null.
 func cashier() -> Character:
 	var desk := counter()
@@ -164,6 +172,9 @@ func counter_options() -> Array:
 	options.append({"label": "Stock : " + (", ".join(lines) if not lines.is_empty() else "vide"), "disabled": true})
 	if displays().is_empty():
 		options.append({"label": "Posez un présentoir pour montrer les produits", "disabled": true})
+	if rivals() > 0:
+		options.append({"label": "Concurrence : %d boutique%s dans le quartier (−%d %% de clients)" % [rivals(),
+				"s" if rivals() > 1 else "", int(minf(RIVAL_SHARE * rivals(), RIVAL_MAX) * 100)], "disabled": true})
 	options.append({
 		"label": "Fermer la boutique" if open else "Ouvrir la boutique",
 		"icon": load("res://assets/icons/ink/boutique.svg"),
@@ -194,6 +205,8 @@ func crowd() -> float:
 			* PRICE_CROWD[prices]
 	if Weather.is_wet(world.weather.current()):
 		rate *= 0.6
+	# Les boutiques des habitants du quartier prennent une part des clients.
+	rate *= 1.0 - minf(RIVAL_SHARE * rivals(), RIVAL_MAX)
 	return rate
 
 

@@ -2,7 +2,8 @@ class_name NeighborhoodScreen
 extends Control
 ## L'écran du quartier : la carte (deux rangées d'emplacements de part et d'autre de la rue)
 ## et, à droite, la fiche de l'emplacement choisi.
-##  - Une famille y vit : ses membres, son argent, « Jouer cette famille ».
+##  - Une famille jouée y vit : ses membres, son argent, « Jouer cette famille », « Laisser vivre… ».
+##  - Des habitants du quartier y vivent (ils vivent seuls, voir NeighborhoodLife) : « Prendre en main ».
 ##  - Maison à vendre ou terrain libre : son prix, « Faire emménager une famille ».
 ## Double-clic sur un emplacement : même chose que le bouton de la fiche.
 ## « Déménager… » : on choisit sur la carte une maison à vendre ou un terrain libre ; la fiche
@@ -38,6 +39,8 @@ func _ready() -> void:
 	if SaveManager.neighborhood.is_empty():
 		SaveManager.go_to_title.call_deferred()
 		return
+	# Les jours passés pendant qu'on jouait ont déjà été vécus ; on rattrape ce qui manque.
+	NeighborhoodLife.catch_up(SaveManager.neighborhood, GameClock.get_day() - 1)
 	_plots = Neighborhood.homes(SaveManager.neighborhood)
 	_places = Neighborhood.public_places(SaveManager.neighborhood)
 	for plot in _plots + _places:
@@ -70,6 +73,10 @@ func _ready() -> void:
 	MobileLayout.scroll_wrap(body.get_child(0), true)
 	if Device.mobile:
 		MobileLayout.scroll_wrap(_side)
+	# Menu des nouvelles du quartier (le même que les menus du jeu).
+	var menu := ContextMenu.new()
+	menu.theme = theme
+	add_child(menu)
 	_select(_first_selection())
 
 
@@ -104,6 +111,25 @@ func _top_bar() -> Control:
 	subtitle.add_theme_font_size_override("font_size", 13)
 	subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(subtitle)
+	var news := Button.new()
+	news.text = "Nouvelles du quartier"
+	news.icon = load("res://assets/icons/ink/lire.svg")
+	news.theme_type_variation = &"QuietButton"
+	news.focus_mode = Control.FOCUS_NONE
+	news.add_theme_constant_override("icon_max_width", 18)
+	news.pressed.connect(func() -> void: _show_news(news))
+	row.add_child(news)
+	var life := Button.new()
+	life.text = "Quartier vivant"
+	life.theme_type_variation = &"ToggleChip"
+	life.toggle_mode = true
+	life.focus_mode = Control.FOCUS_NONE
+	life.button_pressed = NeighborhoodLife.enabled(SaveManager.neighborhood)
+	life.tooltip_text = "Allumé : les habitants du quartier vivent leur vie (argent, boutiques, déménagements) et toutes les familles se font des amis. Éteint : le quartier reste figé."
+	life.toggled.connect(func(on: bool) -> void:
+		NeighborhoodLife.set_enabled(SaveManager.neighborhood, on)
+		SaveManager.save_neighborhood())
+	row.add_child(life)
 	var menu := Button.new()
 	menu.text = "Menu principal"
 	menu.icon = MENU_ICON
@@ -199,7 +225,8 @@ func _status_text(plot: Dictionary) -> String:
 	if Neighborhood.is_public(plot):
 		return "Lieu public · %s" % Outings.KIND_NAMES.get(StringName(plot["public"]), "")
 	if Neighborhood.has_household(plot):
-		return Family.from_dict(plot["household"]["family"]).display_name()
+		var name := Family.from_dict(plot["household"]["family"]).display_name()
+		return name if NeighborhoodLife.is_played(plot) else name + " · habitants"
 	if plot["house_name"] != "":
 		return "À vendre · %s" % Palette.format_mz(int(plot["price"]))
 	return "Terrain libre"
@@ -270,7 +297,32 @@ func _household_details(plot: Dictionary) -> void:
 		members.add_child(row)
 	_side.add_child(members)
 	_side.add_child(_money_row("Argent du foyer", int(household.get("funds", 0))))
+	if household.has("boutique"):
+		_side.add_child(_wrapped("Tient %s." % NeighborhoodLife.SHOP_KINDS.get(household["boutique"], "une boutique")))
 	_side.add_child(_spacer())
+	if not NeighborhoodLife.is_played(plot):
+		_side.add_child(_wrapped("Habitants du quartier : ils vivent leur vie sans toi (travail, factures, boutique, déménagements). En les prenant en main, ils ne bougeront plus sans toi."))
+		var take := _action_button("Prendre en main", PLAY_ICON)
+		take.pressed.connect(func() -> void:
+			NeighborhoodLife.set_mode(plot, NeighborhoodLife.PLAYED)
+			SaveManager.save_neighborhood()
+			_refresh_card(plot["id"])
+			_select(plot["id"]))
+		_side.add_child(take)
+		return
+	var release := _action_button("Laisser vivre…", null)
+	release.theme_type_variation = &"QuietButton"
+	release.tooltip_text = "Rendre cette famille au quartier : elle vivra seule et pourra changer sans toi."
+	release.pressed.connect(func() -> void:
+		if release.text != "Confirmer : laisser vivre":
+			release.text = "Confirmer : laisser vivre"
+			release.theme_type_variation = &"SecondaryButton"
+			return
+		NeighborhoodLife.set_mode(plot, NeighborhoodLife.LOCALS)
+		SaveManager.save_neighborhood()
+		_refresh_card(plot["id"])
+		_select(plot["id"]))
+	_side.add_child(release)
 	var move := _action_button("Déménager…", MOVE_IN_ICON)
 	move.theme_type_variation = &"SecondaryButton"
 	move.tooltip_text = "Vendre cette maison et en choisir une autre dans le quartier."
@@ -360,10 +412,37 @@ func _activate(plot_id: String) -> void:
 	var plot := Neighborhood.plot(SaveManager.neighborhood, plot_id)
 	if Neighborhood.is_public(plot):
 		return
+	# Des habitants du quartier : on les prend d'abord en main (bouton de la fiche).
+	if Neighborhood.has_household(plot) and not NeighborhoodLife.is_played(plot):
+		return
 	if Neighborhood.has_household(plot):
 		SaveManager.play(plot_id)
 	elif int(plot.get("price", 0)) <= Wallet.settings.start_funds:
 		SaveManager.create_family_for(plot_id)
+
+
+## Met à jour l'étiquette d'une carte (famille prise en main ou rendue au quartier).
+func _refresh_card(plot_id: String) -> void:
+	var card: Button = _cards.get(plot_id)
+	if card == null:
+		return
+	var plot := Neighborhood.plot(SaveManager.neighborhood, plot_id)
+	var column := card.get_child(0)
+	var status: Label = column.get_child(column.get_child_count() - 1)
+	status.text = _status_text(plot)
+
+
+## Les nouvelles du quartier, les plus récentes en premier.
+func _show_news(anchor: Control) -> void:
+	var options: Array = []
+	var entries := NeighborhoodLife.journal(SaveManager.neighborhood)
+	if not NeighborhoodLife.enabled(SaveManager.neighborhood):
+		options.append({"label": "Le quartier est figé (« Quartier vivant » éteint).", "disabled": true})
+	for entry in entries.slice(0, 15):
+		options.append({"label": "Jour %d · %s" % [int(entry["day"]), entry["text"]], "disabled": true})
+	if entries.is_empty():
+		options.append({"label": "Rien de neuf pour l'instant.", "disabled": true})
+	EventBus.context_menu_requested.emit("Nouvelles du quartier", options, anchor.get_global_rect().position + Vector2(0, anchor.size.y))
 
 
 # --- Petits éléments ----------------------------------------------------------------

@@ -545,6 +545,31 @@ Dessins du brief n° 10 (Claude Design) :
 
 L'icône de l'appli web vient aussi de ce brief (`assets/app/`). Le stock, les prix, l'ouverture, la réputation et les ventes du jour sont sauvegardés ; les clients ne le sont pas. Réglages : constantes en tête de `scripts/core/shop.gd`.
 
+## La vie du quartier
+
+`NeighborhoodLife` (`scripts/neighborhood/neighborhood_life.gd`) fait vivre le quartier jour après jour. Les familles sont de deux sortes (`household["mode"]`).
+
+- **Les familles jouées** sont celles qu'on a créées, jouées ou prises en main. **Rien ne leur arrive sans toi** : ni argent, ni déménagement, ni maison qui change. Elles se promènent quand même : on les croise en visite et dans les lieux publics, et elles se font des amis.
+- **Les habitants du quartier** sont les familles tirées au hasard au départ, et celles qui arrivent ensuite. **Ils vivent seuls** :
+  - **argent** : ils touchent un salaire les jours de semaine (90 à 260 Mz par adulte, une retraite pour les aînés), paient leurs courses (15 Mz par Mouz et par jour) et leurs factures tous les 3 jours ;
+  - **boutique** : avec 6 000 Mz, ils ouvrent parfois une galerie, un primeur ou une pâtisserie. Chacune retire 15 % des clients à ta boutique (45 % au plus), ce que le menu du comptoir signale ;
+  - **déménagement** : ils s'installent parfois dans une maison plus chère, s'il leur reste 3 000 Mz ;
+  - **départ** : ils quittent le quartier quand ils ont plus de 500 Mz de dettes, et parfois sans raison. Leur maison est alors remise en vente ;
+  - **arrivées** : de nouvelles familles emménagent dans les maisons abordables à vendre, tant qu'il y a moins de 3 familles d'habitants.
+- **Les amitiés** : chaque jour, des Mouz de familles différentes se croisent (café, parc, rue), toutes sortes confondues sauf la famille jouée en ce moment, qui vit ses relations en direct. Elles se lient d'amitié avec le temps.
+
+**Écran du quartier**
+- **Cartes** : celles des habitants portent « · habitants ».
+- **Fiche d'habitants** : elle propose « Prendre en main », qui en fait une famille jouée.
+- **Fiche d'une famille jouée** : elle propose « Laisser vivre… », qui la rend au quartier, après une confirmation.
+- **« Nouvelles du quartier »** : le journal des 40 derniers événements, les plus récents en premier.
+- **« Quartier vivant »** : ce réglage coupe tout. Le quartier reste alors figé, et en le rallumant on ne rattrape pas les jours éteints.
+
+**Rythme**
+- En jeu, la vie avance à chaque nouveau jour, et les nouvelles s'affichent en bas de l'écran.
+- Sur l'écran du quartier, elle rattrape les jours manquants, 14 au plus.
+- Les anciennes parties classent leurs familles toutes seules : celles qu'on a déjà jouées sont des familles jouées, les autres des habitants.
+
 ## Les lieux publics
 
 Au bout de la rue, la **place des Tilleuls** a trois lieux publics, construits par `tools/construire_lieux.gd` (`data/quartier/lieux/`). Personne n'y habite. Ils sont ajoutés à chaque quartier, anciens compris, et leur terrain est remis à jour à chaque chargement (`Neighborhood.ensure_public`). L'écran du quartier les montre sous les maisons.

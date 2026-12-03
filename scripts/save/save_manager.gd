@@ -80,8 +80,9 @@ func load_slot(slot_id: String) -> bool:
 	return true
 
 
-## Joue la famille qui vit sur l'emplacement `plot_id`.
+## Joue la famille qui vit sur l'emplacement `plot_id` (elle devient une famille jouée).
 func play(plot_id: String) -> void:
+	NeighborhoodLife.set_mode(Neighborhood.plot(neighborhood, plot_id), NeighborhoodLife.PLAYED)
 	active_plot = plot_id
 	GameClock.set_speed(1)
 	GameMode.set_mode(GameMode.Mode.LIVE)
@@ -100,7 +101,7 @@ func move_in(plot_id: String, family: Family) -> void:
 	if plot.is_empty():
 		return
 	plot["household"] = {"family": family.to_dict(), "funds": Wallet.settings.start_funds - int(plot["price"]),
-			"moved_in_day": GameClock.get_day()}
+			"moved_in_day": GameClock.get_day(), "mode": NeighborhoodLife.PLAYED}
 	moving_plot = ""
 	active_plot = plot_id
 	_write_data(current_slot, current_name, _game_data())
@@ -165,6 +166,12 @@ func go_to_neighborhood() -> void:
 	GameClock.set_speed(0)
 	GameMode.set_mode(GameMode.Mode.LIVE)
 	get_tree().change_scene_to_file(NEIGHBORHOOD_SCENE)
+
+
+## Enregistre le quartier (écran du quartier : famille prise en main, réglage…), sans famille jouée.
+func save_neighborhood() -> void:
+	if current_slot != "":
+		_write_data(current_slot, current_name, _game_data())
 
 
 ## La partie la plus récemment enregistrée ("" s'il n'y en a pas).

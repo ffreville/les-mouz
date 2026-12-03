@@ -57,7 +57,8 @@ static func create(rng: RandomNumberGenerator, families := true) -> Dictionary:
 			var plot: Dictionary = houses[i]
 			# Une famille déjà installée a payé sa maison et garde de quoi voir venir.
 			var funds := maxi(start_funds() - int(plot["price"]), 2000) + rng.randi_range(0, 20) * 100
-			plot["household"] = {"family": family.to_dict(), "funds": funds, "moved_in_day": 0}
+			plot["household"] = {"family": family.to_dict(), "funds": funds, "moved_in_day": 0,
+					"mode": NeighborhoodLife.LOCALS}
 	# Les lieux publics, après les familles (personne n'y emménage).
 	ensure_public(data)
 	return data

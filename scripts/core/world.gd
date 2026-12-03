@@ -23,6 +23,8 @@ const LEVEL_Z := 10
 const VEIL_COLOR := Color("#2B2440")
 const VEIL_OPACITY := [0.0, 0.45, 0.6]
 
+## Dernier jour où la vie du quartier a été rattrapée.
+var _life_day := 0
 ## Le terrain en cours de partie.
 var lot: Lot
 ## Niveau regardé (0 : rez-de-chaussée). On construit et on achète à ce niveau.
@@ -141,6 +143,9 @@ func _ready() -> void:
 	mishaps.setup(self, not played_before)
 	add_child(shop)
 	shop.setup(self)
+	# La vie du quartier avance chaque nouveau jour (voir NeighborhoodLife).
+	if use_save:
+		GameClock.minute_changed.connect(_on_new_day)
 	shop.changed.connect(func() -> void:
 		for shelf in shop.displays():
 			shelf.queue_redraw())
@@ -165,6 +170,16 @@ func refresh_lot() -> void:
 	_sync_objects()
 	_build_navigation()
 	_apply_view()
+
+
+## Chaque nouveau jour, les habitants du quartier vivent leur journée ; leurs nouvelles s'affichent.
+func _on_new_day(day: int, _hour: int, _minute: int) -> void:
+	if not is_inside_tree() or day == _life_day:
+		return
+	_life_day = day
+	var news := NeighborhoodLife.catch_up(SaveManager.neighborhood, day - 1, SaveManager.active_plot)
+	for text in news.slice(0, 3):
+		EventBus.notice.emit("Nouvelles du quartier : " + text)
 
 
 # --- Niveaux ---------------------------------------------------------------------------
