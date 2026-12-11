@@ -322,8 +322,17 @@ func _draw_area_preview(cs: float) -> void:
 						Color(1, 1, 1, 0.75))
 		_draw_dashed_rect(area, Palette.ACCENT)
 	elif tool == &"select":
+		# Brief n° 12 : voile orange à 12 %, pointillés et 8 poignées blanches de 8 px.
 		draw_rect(area, Color(Palette.ACCENT, 0.12))
 		_draw_dashed_rect(area, Palette.ACCENT)
+		if _dragging:
+			for x in [area.position.x, area.get_center().x, area.end.x]:
+				for y in [area.position.y, area.get_center().y, area.end.y]:
+					if Vector2(x, y) == area.get_center():
+						continue
+					var handle := Rect2(Vector2(x, y) - Vector2(4, 4), Vector2(8, 8))
+					draw_rect(handle, Palette.PAPIER)
+					draw_rect(handle, Palette.ACCENT, false, 1.5)
 	else:
 		draw_rect(area, Color(Palette.CRITIQUE, 0.18))
 		_draw_dashed_rect(area, Palette.CRITIQUE)

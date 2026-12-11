@@ -11,7 +11,10 @@ extends Node2D
 signal holding_changed(holding: bool)
 
 const FINGER_OFFSET := 56.0
-const GHOST_ALPHA := 0.55
+## Brief n° 12 : la pièce en main est dessinée à 85 %, soulevée de LIFT px au-dessus de son ombre.
+const GHOST_ALPHA := 0.85
+const LIFT := 6.0
+const TURN_ICON := preload("res://assets/icons/white/tourner.svg")
 
 var editor: LotEditor
 var _piece: LotPiece
@@ -166,6 +169,11 @@ func _draw() -> void:
 	var cs := float(editor.lot.cell_size)
 	var valid: bool = editor.quote_piece(_piece, _origin, _moving)["valid"]
 	var offset := Vector2(_origin) * cs
+	var frame := Rect2(offset, Vector2(_piece.size) * cs)
+	var color := Palette.ACCENT if valid else Palette.CRITIQUE
+	# L'ombre au sol, puis la pièce soulevée.
+	draw_rect(frame, Color(Palette.CONTOUR, 0.18))
+	offset.y -= LIFT
 	if _moving.has_area():
 		# La zone de départ, en pointillés.
 		_dashed(Rect2(Vector2(_moving.position) * cs, Vector2(_moving.size) * cs), Palette.ENCRE_DOUCE)
@@ -186,10 +194,13 @@ func _draw() -> void:
 	for placed in _piece.objects:
 		SmartObject.draw_definition(self, placed.definition, placed.rotation, offset + Vector2(placed.cell) * cs, cs,
 				Color(1, 1, 1, GHOST_ALPHA), placed.get_collection())
-	var frame := Rect2(offset, Vector2(_piece.size) * cs).grow(3)
-	var color := Palette.ACCENT if valid else Palette.CRITIQUE
-	draw_rect(frame, Color(color, 0.08))
-	_dashed(frame, color)
+	var lifted := Rect2(offset, Vector2(_piece.size) * cs).grow(3)
+	draw_rect(lifted, Color(color, 0.08))
+	draw_rect(lifted, color, false, 2.5)
+	# Pastille au coin : la pièce se tourne (R, ou « Tourner » au doigt).
+	var badge := Vector2(lifted.end.x, lifted.position.y)
+	draw_circle(badge, 11.0, color)
+	draw_texture_rect(TURN_ICON, Rect2(badge - Vector2(7, 7), Vector2(14, 14)), false)
 
 
 func _dashed(rect: Rect2, color: Color) -> void:

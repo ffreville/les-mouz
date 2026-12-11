@@ -181,7 +181,8 @@ static func _no_roof() -> RoofDefinition:
 ## Carte d'un style de toit : vignette du petit toit (brief n° 8), nom, prix par case.
 ## Carte d'une pièce toute faite : son plan, son nom, son prix.
 func _piece_card(definition: PieceDefinition) -> Button:
-	var card := _card(Vector2(0, 64))
+	# Toute la largeur du panneau (une colonne).
+	var card := _card(Vector2(232, 64))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	# La vignette dessinée pour la pièce (brief n° 12) si elle existe, sinon son plan.

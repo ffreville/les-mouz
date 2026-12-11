@@ -1470,3 +1470,48 @@ Les tailles et les noms sont aussi dans `tokens.json`, section `lieux_publics`. 
 - `epicerie` : un caddie ;
 - `parc` : un arbre ;
 - `garde_manger` : un placard à trois étagères garnies.
+
+## Brief n° 12 · Copier, déplacer et pièces toutes faites
+
+Planche de contrôle : `apercu_selection_pieces.png`. Elle montre :
+
+- le panneau Construire, avec l'outil Pièces actif et les cinq cartes de pièces ;
+- une chambre encadrée par la sélection, avec le menu Copier / Déplacer / Revendre ;
+- la même chambre en main, tournée d'un quart de tour, au-dessus du jardin, avec la barre Tourner / Poser / Annuler.
+
+Les noms sont aussi dans `tokens.json`, section `selection_pieces`.
+
+### 1. Les icônes
+
+`selection`, `pieces` et `copier`, en 24 × 24, en `encre` et en `blanc`.
+
+- `selection` : un cadre en pointillés avec quatre poignées carrées aux coins.
+- `pieces` : un plan de maison à trois pièces, avec un meuble dans deux d'entre elles.
+- `copier` : deux feuilles décalées, celle de devant marquée d'un « + ».
+
+### 2. Les vignettes des pièces toutes faites
+
+`svg/vignettes/piece_<cuisine|salle_de_bain|chambre|salon|coin_jardin>.svg`, en 104 × 72, sur fond transparent comme les vignettes du catalogue.
+
+- **Le dessin** : la pièce seule, en vue trois quarts de face, avec les murs baissés, les meubles en collection Nature et le sol de la pièce. Le cadrage garde la hauteur des grands meubles du fond (frigo, douche, lampe).
+- **Le contenu vient de tes fichiers** `data/catalog/pieces/*.tres` : mêmes cases, mêmes rotations, mêmes sols et mêmes ouvertures.
+  - Cuisine équipée (6 × 4) : frigo, cuisinière et plan de travail au fond, table et deux chaises, carrelage, porte et fenêtre.
+  - Salle de bain (4 × 3) : lavabo, douche et toilettes, faïence, porte.
+  - Chambre (5 × 4) : grand lit, table de nuit, lampe sur pied et commode, moquette, porte et fenêtre.
+  - Salon (6 × 5) : plante et télé au fond, table basse, canapé face à la télé, fauteuil, parquet, grande fenêtre et porte.
+  - Coin jardin (5 × 3) : terrasse en bois, salon de jardin, barbecue et massif de fleurs, sans murs.
+- **Les fenêtres** sont sur le mur du fond. Murs baissés, elles ne se voient que comme un fin trait bleu.
+
+### 3. La sélection et la pièce en main (suggestion pour le jeu)
+
+- **Le cadre de sélection** : pointillés orange (`#E8794A`, 2 px, tirets de 6 et 4 px) sur un voile orange à 12 %, avec 8 poignées blanches de 8 px.
+- **La pièce en main** :
+  - elle est dessinée à 85 % d'opacité et soulevée de 6 px, avec son ombre posée au sol ;
+  - elle est entourée d'un contour orange de 2,5 px ;
+  - une pastille orange au coin rappelle qu'elle tourne (touche R).
+- **Le menu de la sélection** reprend tes libellés : « Copier · prix », « Déplacer », « Revendre · +remboursement » et « Les escaliers restent en place. ».
+
+### 4. Les prix sur la planche
+
+- Les prix des cartes sont la somme des prix des fichiers `.tres` : cuisine 4 490 Mz, salle de bain 2 896 Mz, chambre 3 560 Mz, salon 4 480 Mz, coin jardin 1 340 Mz.
+- Le montant de « Revendre » (+2 670 Mz) est un exemple : je n'ai pas calculé `area_refund()`.

@@ -585,6 +585,7 @@ L'outil **Sélection** et l'outil **Pièces** du mode Construire manipulent des 
 - **Poser** (`LotEditor.quote_piece`, `paste_piece`) : le morceau doit tenir dans le terrain, sans meuble sur un autre ni mur qui traverse un meuble, sans piscine ni Mouz dans le passage. À l'étage, il faut un plancher sur une pièce fermée. Les murs déjà là ne sont ni doublés ni payés.
 - **Prix** : une copie est un achat neuf ; un déplacement garde les prix et dates d'achat d'origine. Copier, déplacer, revendre et poser une pièce toute faite s'annulent avec « Annuler ».
 - **Le morceau en main** (`PieceController`) : il suit la souris, ou le doigt, dessiné un peu au-dessus de lui. Sur téléphone, la barre de placement (Tourner, Poser, Annuler) remplace R et le clic, et le panneau Construire s'efface le temps de poser.
+- **Dessins du brief n° 12** (Claude Design) : les icônes Sélection, Pièces et Copier, et une vignette par pièce toute faite (`vignettes/piece_<id>.svg`). Le cadre de sélection a ses poignées ; la pièce en main est soulevée au-dessus de son ombre, avec un contour et une pastille de rotation.
 - **Les pièces toutes faites** (`data/catalog/pieces/`) sont construites par `tools/construire_pieces.gd`. Leur prix est celui de tout ce qu'elles contiennent : de 1 340 Mz (coin jardin) à 4 490 Mz (cuisine équipée).
 
 ## Les lieux publics
