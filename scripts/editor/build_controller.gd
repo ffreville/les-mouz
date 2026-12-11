@@ -74,7 +74,8 @@ func _open_selection_menu(rect: Rect2i) -> void:
 	var price := piece.price()
 	var refund := editor.area_refund(rect)
 	var options: Array = [
-		{"label": "Copier · %s" % Palette.format_mz(price), "icon": load("res://assets/icons/ink/acheter.svg"),
+		{"label": "Copier · %s" % Palette.format_mz(price), "icon": load("res://assets/icons/ink/copier.svg")
+				if ResourceLoader.exists("res://assets/icons/ink/copier.svg") else load("res://assets/icons/ink/acheter.svg"),
 			"disabled": not Wallet.can_afford(price),
 			"callback": func() -> void: pieces.hold(piece, "Copie")},
 		{"label": "Déplacer", "icon": load("res://assets/icons/ink/deplacer.svg"),

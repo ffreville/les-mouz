@@ -184,7 +184,19 @@ func _piece_card(definition: PieceDefinition) -> Button:
 	var card := _card(Vector2(0, 64))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	var plan := LotPlan.new(definition.lot, Vector2(56, 48))
+	# La vignette dessinée pour la pièce (brief n° 12) si elle existe, sinon son plan.
+	var thumbnail := "res://assets/vignettes/piece_%s.svg" % definition.id
+	var plan: Control
+	if ResourceLoader.exists(thumbnail):
+		var image := TextureRect.new()
+		image.texture = load(thumbnail)
+		image.custom_minimum_size = Vector2(69, 48)
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		image.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		plan = image
+	else:
+		plan = LotPlan.new(definition.lot, Vector2(56, 48))
 	plan.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(plan)
 	var text := _name_and_price(definition.display_name, definition.price())
