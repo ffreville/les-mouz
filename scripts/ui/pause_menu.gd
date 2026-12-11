@@ -21,6 +21,10 @@ var _subtitle := Label.new()
 ## Les boutons du menu : en colonne, ou sur deux colonnes sur téléphone (pour tenir en hauteur).
 var _buttons: Container = GridContainer.new() if Device.mobile else VBoxContainer.new()
 var _save_as := VBoxContainer.new()
+## Page des objectifs et succès (voir Goals).
+var _goals := VBoxContainer.new()
+var _goals_list := VBoxContainer.new()
+var _goals_button: Button
 var _name_field := LineEdit.new()
 var _load_panel := LoadPanel.new()
 var _speed_before := 1
@@ -57,8 +61,10 @@ func _ready() -> void:
 	column.add_child(_subtitle)
 	column.add_child(_buttons)
 	column.add_child(_save_as)
+	column.add_child(_goals)
 	_build_buttons()
 	_build_save_as()
+	_build_goals()
 
 
 # Changer de partie depuis le menu remplace la scène : le menu n'est alors plus ouvert.
@@ -80,6 +86,7 @@ func _build_buttons() -> void:
 		_buttons.add_theme_constant_override("separation", 8)
 		(_buttons as VBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
 	_add(_buttons, "Reprendre", &"PrimaryButton", close, "continuer", "Échap")
+	_goals_button = _add(_buttons, "Objectifs", &"SecondaryButton", _show_goals, "valider")
 	_add(_buttons, "Sauvegarder", &"SecondaryButton", _on_save_pressed, "sauvegarder", "Ctrl S")
 	_add(_buttons, "Sauvegarder sous…", &"SecondaryButton", _show_save_as, "sauvegarder")
 	_add(_buttons, "Charger une partie…", &"SecondaryButton", _show_load, "charger")
@@ -223,7 +230,88 @@ func _show_buttons() -> void:
 	_card.visible = true
 	_buttons.visible = true
 	_save_as.visible = false
+	_goals.visible = false
+	if world != null and _goals_button != null:
+		_goals_button.text = "Objectifs (%d / %d)" % [world.goals.count_done(), Goals.LIST.size()]
 	_load_panel.visible = false
+
+
+## La page des objectifs : par thème, ce qui est atteint (et quel jour) et ce qui reste, avec la prime.
+func _build_goals() -> void:
+	_goals.visible = false
+	_goals.add_theme_constant_override("separation", 10)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(CARD_WIDTH - 48, 230 if Device.mobile else 400)
+	_goals_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_goals_list.add_theme_constant_override("separation", 6)
+	# Un peu d'air entre les primes et la barre de défilement.
+	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.add_theme_constant_override("margin_right", 14)
+	margin.add_child(_goals_list)
+	scroll.add_child(margin)
+	_goals.add_child(scroll)
+	var back := Button.new()
+	back.text = "Retour"
+	back.theme_type_variation = &"SecondaryButton"
+	back.focus_mode = Control.FOCUS_NONE
+	back.custom_minimum_size.y = 40
+	back.pressed.connect(_show_buttons)
+	_goals.add_child(back)
+
+
+func _show_goals() -> void:
+	if world == null:
+		return
+	_buttons.visible = false
+	_goals.visible = true
+	for child in _goals_list.get_children():
+		child.queue_free()
+	var theme_name := ""
+	for entry in world.goals.entries():
+		if entry["theme"] != theme_name:
+			theme_name = entry["theme"]
+			var section := Label.new()
+			section.text = theme_name.to_upper()
+			section.theme_type_variation = &"SectionTitle"
+			_goals_list.add_child(section)
+		_goals_list.add_child(_goal_row(entry))
+
+
+func _goal_row(entry: Dictionary) -> Control:
+	var reached: bool = entry["day"] >= 0
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var icon := TextureRect.new()
+	icon.texture = load("res://assets/icons/ink/%s.svg" % ("valider" if reached else entry["icon"]))
+	icon.custom_minimum_size = Vector2(22, 22)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.modulate = Palette.GAIN if reached else Color(Palette.ENCRE, 0.6)
+	row.add_child(icon)
+	var text := VBoxContainer.new()
+	text.add_theme_constant_override("separation", 0)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var title := Label.new()
+	title.text = entry["title"]
+	title.theme_type_variation = &"StrongLabel"
+	text.add_child(title)
+	var description := Label.new()
+	description.text = entry["description"]
+	description.theme_type_variation = &"MutedLabel"
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.add_child(description)
+	row.add_child(text)
+	var reward := Label.new()
+	reward.text = "jour %d" % entry["day"] if reached else "+" + Palette.format_mz(entry["reward"])
+	reward.theme_type_variation = &"MutedLabel" if reached else &"StrongLabel"
+	reward.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(reward)
+	if reached:
+		title.add_theme_color_override("font_color", Palette.GAIN)
+	return row
 
 
 func _show_save_as() -> void:

@@ -572,6 +572,30 @@ L'icône de l'appli web vient aussi de ce brief (`assets/app/`). Le stock, les p
 - Sur l'écran du quartier, elle rattrape les jours manquants, 14 au plus.
 - Les anciennes parties classent leurs familles toutes seules : celles qu'on a déjà jouées sont des familles jouées, les autres des habitants.
 
+## Objectifs et succès
+
+`Goals` (`scripts/core/goals.gd`, enfant du monde) propose 21 objectifs à la famille jouée.
+- **Réussite** : chacun rapporte une prime, l'annonce par un message (« Objectif atteint : Promu ! (+300 Mz) ») et reste acquis.
+- **Où les voir** : la page « Objectifs (n / 21) » du menu du jeu les range par thème. Ceux qui sont atteints sont en vert, avec leur jour ; les autres montrent leur prime.
+
+| Thème | Objectifs (prime) |
+|---|---|
+| Argent | 30 000 Mz (300), 60 000 Mz (800), 100 000 Mz (2 000) |
+| Boutique | L'ouvrir (200), un premier client (150), réputation 60 (600), vendre au marché (200) |
+| Maison | Un étage (500), une piscine (400), une maison qui vaut 40 000 Mz (1 000) |
+| Talents | Une compétence au niveau 5 (300), au niveau 10 (1 500), une promotion (300) |
+| Amis | Un ami dans le quartier (200), cinq amis (800) |
+| Vie | Récolter le potager (150), faire les courses (100), garde-manger plein (200), éteindre un feu soi-même (300), faire fuir un cambrioleur avec l'alarme (300), un bonhomme de neige (150) |
+
+**Comment ils sont vérifiés**
+- **Objectifs d'état** (argent, boutique, maison, compétences, amis) : toutes les 10 minutes de jeu.
+- **Objectifs d'action** : à la fin de l'action.
+- **Promotion** : à l'annonce du nouveau grade.
+- **Amis** : relation de 50 avec des Mouz d'autres familles, gardée dans le quartier ou en direct avec les visiteurs.
+- **Premier passage d'une famille** (nouvelle, ou d'une partie d'avant les objectifs) : ce qui est déjà vrai est coché sans prime, par exemple une maison achetée avec un étage.
+
+Les objectifs atteints sont sauvegardés avec la famille.
+
 ## Copier, déplacer et pièces toutes faites
 
 L'outil **Sélection** et l'outil **Pièces** du mode Construire manipulent des morceaux de maison (`LotPiece`, `scripts/editor/lot_piece.gd`).

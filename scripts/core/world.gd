@@ -60,6 +60,8 @@ var weather := Weather.new()
 var shop := Shop.new()
 ## Sorties dans les lieux publics, garde-manger.
 var outings := Outings.new()
+## Objectifs et succès de la famille.
+var goals := Goals.new()
 ## Le temps dessiné : saison et neige au sol, pluie et neige qui tombent.
 var weather_ground := WeatherGround.new()
 var weather_sky := WeatherSky.new()
@@ -147,6 +149,10 @@ func _ready() -> void:
 	mishaps.setup(self, not played_before)
 	add_child(shop)
 	shop.setup(self)
+	add_child(goals)
+	# Au premier passage (nouvelle famille, ou partie d'avant les objectifs), ce qui est déjà vrai
+	# (maison à étage achetée, argent…) est coché sans prime.
+	goals.setup(self, not household.has("goals"))
 	# La vie du quartier avance chaque nouveau jour (voir NeighborhoodLife).
 	if use_save:
 		GameClock.minute_changed.connect(_on_new_day)
