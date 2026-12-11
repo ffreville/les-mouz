@@ -81,7 +81,9 @@ func _on_character_selected(character: Node) -> void:
 		pause_menu.setup(character.world)
 		if Device.mobile:
 			placement_bar.setup(character.world.buy_controller)
+			placement_bar.setup(character.world.piece_controller)
 			character.world.buy_controller.holding_changed.connect(_on_holding_changed)
+			character.world.piece_controller.holding_changed.connect(_on_holding_changed)
 	if _selected != null:
 		_selected.brain.enabled_changed.disconnect(_on_brain_enabled_changed)
 	_selected = character
@@ -132,7 +134,7 @@ func _on_mode_changed(mode: int) -> void:
 	clock_panel.visible = live
 	speed_group.visible = live
 	pause_pill.visible = not live
-	build_panel_area.visible = mode == GameMode.Mode.BUILD
+	build_panel_area.visible = mode == GameMode.Mode.BUILD and not _holding
 	# Sur téléphone, le catalogue s'efface tant qu'on tient un objet (place pour la maison).
 	catalog_panel.visible = mode == GameMode.Mode.BUY and not _holding
 

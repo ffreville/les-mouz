@@ -17,6 +17,8 @@ const TOOLS := [
 	[&"wallpaper", "Papier", "peindre", "Clique dans une pièce fermée : ses murs prennent le papier peint choisi."],
 	[&"eraser", "Gomme", "gomme", "Glisse pour retirer le sol (l'herbe revient, le prix est rendu)."],
 	[&"move", "Déplacer", "deplacer", "Clique sur un objet pour le reprendre, puis repose-le."],
+	[&"select", "Sélection", "selection", "Glisse un rectangle sur une pièce ou un coin de la maison : murs, sols, portes, fenêtres et meubles. Puis copie-le, déplace-le ou revends-le. R tourne d'un quart de tour."],
+	[&"pieces", "Pièces", "pieces", "Choisis une pièce toute faite (murs, sol, porte et meubles) et pose-la d'un coup. R la tourne."],
 	[&"undo", "Annuler", "annuler", "Annule la dernière opération (Ctrl+Z)."],
 ]
 ## Outils pas encore disponibles.

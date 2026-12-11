@@ -1,0 +1,418 @@
+[gd_resource type="Resource" script_class="PieceDefinition" format=3]
+
+[ext_resource type="Resource" path="res://data/catalog/floors/herbe.tres" id="1_6yl3x"]
+[ext_resource type="Script" path="res://scripts/lot/placed_fence.gd" id="2_b6ld3"]
+[ext_resource type="Script" path="res://scripts/lot/lot_level.gd" id="3_emosp"]
+[ext_resource type="Script" path="res://scripts/lot/placed_floor.gd" id="4_cfvk4"]
+[ext_resource type="Resource" path="res://data/catalog/floors/carrelage.tres" id="5_8k0bn"]
+[ext_resource type="Script" path="res://scripts/lot/placed_object.gd" id="6_r5hgu"]
+[ext_resource type="Resource" path="res://data/catalog/objects/frigo.tres" id="7_uost7"]
+[ext_resource type="Resource" path="res://data/catalog/objects/cuisiniere.tres" id="8_q787q"]
+[ext_resource type="Resource" path="res://data/catalog/objects/plan_travail.tres" id="9_ucbyn"]
+[ext_resource type="Resource" path="res://data/catalog/objects/table.tres" id="10_xsw1q"]
+[ext_resource type="Resource" path="res://data/catalog/objects/chaise.tres" id="11_b7shy"]
+[ext_resource type="Script" path="res://scripts/lot/placed_opening.gd" id="12_lxlfa"]
+[ext_resource type="Resource" path="res://data/catalog/openings/porte_bois.tres" id="13_n1qbt"]
+[ext_resource type="Resource" path="res://data/catalog/openings/fenetre.tres" id="14_uypkw"]
+[ext_resource type="Script" path="res://scripts/lot/placed_wallpaper.gd" id="15_r51gu"]
+[ext_resource type="Script" path="res://scripts/lot/placed_wall.gd" id="16_lw5m4"]
+[ext_resource type="Resource" path="res://data/catalog/walls/sauge.tres" id="17_qblwb"]
+[ext_resource type="Script" path="res://scripts/lot/placed_pool.gd" id="18_qk1v6"]
+[ext_resource type="Script" path="res://scripts/lot/lot.gd" id="19_fd2gh"]
+[ext_resource type="Script" path="res://scripts/lot/piece_definition.gd" id="20_vwn3g"]
+
+[sub_resource type="Resource" id="Resource_okjhv"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_2sp00"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_v186h"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_kui4q"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_yim51"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_b0g4m"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_awu5r"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_qm0ta"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_rxdqk"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_owwb5"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_84dg8"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_rgno7"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_ach53"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_o5gow"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_c2egh"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_3wj5b"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_uwhwi"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_i124w"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_dqjyl"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_xwykc"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_epllg"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_wh6lr"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_x7f8h"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_faaca"]
+script = ExtResource("4_cfvk4")
+definition = ExtResource("5_8k0bn")
+price = 20
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_lauyd"]
+script = ExtResource("6_r5hgu")
+definition = ExtResource("7_uost7")
+rotation = 2
+collection = &"nature"
+price = 800
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_ekk8o"]
+script = ExtResource("6_r5hgu")
+definition = ExtResource("8_q787q")
+cell = Vector2i(1, 0)
+rotation = 2
+collection = &"nature"
+price = 650
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_f4uvy"]
+script = ExtResource("6_r5hgu")
+definition = ExtResource("9_ucbyn")
+cell = Vector2i(2, 0)
+rotation = 2
+collection = &"nature"
+price = 300
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_font1"]
+script = ExtResource("6_r5hgu")
+definition = ExtResource("10_xsw1q")
+cell = Vector2i(3, 2)
+collection = &"nature"
+price = 250
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_e75pa"]
+script = ExtResource("6_r5hgu")
+definition = ExtResource("11_b7shy")
+cell = Vector2i(5, 2)
+rotation = 3
+collection = &"nature"
+price = 80
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_10lnv"]
+script = ExtResource("6_r5hgu")
+definition = ExtResource("11_b7shy")
+cell = Vector2i(5, 3)
+rotation = 3
+collection = &"nature"
+price = 80
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_eh5yc"]
+script = ExtResource("12_lxlfa")
+definition = ExtResource("13_n1qbt")
+edge = Vector3i(2, 4, 0)
+price = 250
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_k6t20"]
+script = ExtResource("12_lxlfa")
+definition = ExtResource("14_uypkw")
+edge = Vector3i(4, 0, 0)
+price = 200
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_5x6nl"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_4efp5"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_tj0jf"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_smp7d"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_niugm"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_4ci1v"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_0pil8"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_ydj6r"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_c5ewd"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_gh56t"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_20mn1"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_xleos"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_mwmdx"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_at1cq"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_qew24"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_g78r3"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_vr4fa"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_i4r70"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_yayrv"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_micai"]
+script = ExtResource("16_lw5m4")
+style = ExtResource("17_qblwb")
+price = 70
+bought_day = 0
+
+[sub_resource type="Resource" id="Resource_qyshn"]
+script = ExtResource("3_emosp")
+walls = Dictionary[Vector3i, ExtResource("16_lw5m4")]({
+Vector3i(0, 0, 0): SubResource("Resource_5x6nl"),
+Vector3i(0, 0, 1): SubResource("Resource_mwmdx"),
+Vector3i(0, 1, 1): SubResource("Resource_qew24"),
+Vector3i(0, 2, 1): SubResource("Resource_vr4fa"),
+Vector3i(0, 3, 1): SubResource("Resource_yayrv"),
+Vector3i(0, 4, 0): SubResource("Resource_4efp5"),
+Vector3i(1, 0, 0): SubResource("Resource_tj0jf"),
+Vector3i(1, 4, 0): SubResource("Resource_smp7d"),
+Vector3i(2, 0, 0): SubResource("Resource_niugm"),
+Vector3i(2, 4, 0): SubResource("Resource_4ci1v"),
+Vector3i(3, 0, 0): SubResource("Resource_0pil8"),
+Vector3i(3, 4, 0): SubResource("Resource_ydj6r"),
+Vector3i(4, 0, 0): SubResource("Resource_c5ewd"),
+Vector3i(4, 4, 0): SubResource("Resource_gh56t"),
+Vector3i(5, 0, 0): SubResource("Resource_20mn1"),
+Vector3i(5, 4, 0): SubResource("Resource_xleos"),
+Vector3i(6, 0, 1): SubResource("Resource_at1cq"),
+Vector3i(6, 1, 1): SubResource("Resource_g78r3"),
+Vector3i(6, 2, 1): SubResource("Resource_i4r70"),
+Vector3i(6, 3, 1): SubResource("Resource_micai")
+})
+floors = Dictionary[Vector2i, ExtResource("4_cfvk4")]({
+Vector2i(0, 0): SubResource("Resource_okjhv"),
+Vector2i(0, 1): SubResource("Resource_awu5r"),
+Vector2i(0, 2): SubResource("Resource_ach53"),
+Vector2i(0, 3): SubResource("Resource_dqjyl"),
+Vector2i(1, 0): SubResource("Resource_2sp00"),
+Vector2i(1, 1): SubResource("Resource_qm0ta"),
+Vector2i(1, 2): SubResource("Resource_o5gow"),
+Vector2i(1, 3): SubResource("Resource_xwykc"),
+Vector2i(2, 0): SubResource("Resource_v186h"),
+Vector2i(2, 1): SubResource("Resource_rxdqk"),
+Vector2i(2, 2): SubResource("Resource_c2egh"),
+Vector2i(2, 3): SubResource("Resource_epllg"),
+Vector2i(3, 0): SubResource("Resource_kui4q"),
+Vector2i(3, 1): SubResource("Resource_owwb5"),
+Vector2i(3, 2): SubResource("Resource_3wj5b"),
+Vector2i(3, 3): SubResource("Resource_wh6lr"),
+Vector2i(4, 0): SubResource("Resource_yim51"),
+Vector2i(4, 1): SubResource("Resource_84dg8"),
+Vector2i(4, 2): SubResource("Resource_uwhwi"),
+Vector2i(4, 3): SubResource("Resource_x7f8h"),
+Vector2i(5, 0): SubResource("Resource_b0g4m"),
+Vector2i(5, 1): SubResource("Resource_rgno7"),
+Vector2i(5, 2): SubResource("Resource_i124w"),
+Vector2i(5, 3): SubResource("Resource_faaca")
+})
+openings = Array[ExtResource("12_lxlfa")]([SubResource("Resource_eh5yc"), SubResource("Resource_k6t20")])
+objects = Array[ExtResource("6_r5hgu")]([SubResource("Resource_lauyd"), SubResource("Resource_ekk8o"), SubResource("Resource_f4uvy"), SubResource("Resource_font1"), SubResource("Resource_e75pa"), SubResource("Resource_10lnv")])
+
+[sub_resource type="Resource" id="Resource_4yo1u"]
+script = ExtResource("19_fd2gh")
+size = Vector2i(6, 4)
+default_floor = ExtResource("1_6yl3x")
+levels = Array[ExtResource("3_emosp")]([SubResource("Resource_qyshn")])
+
+[resource]
+script = ExtResource("20_vwn3g")
+id = &"cuisine"
+display_name = "Cuisine équipée"
+description = "Frigo, cuisinière, plan de travail, table et deux chaises."
+lot = SubResource("Resource_4yo1u")

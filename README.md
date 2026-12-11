@@ -149,6 +149,8 @@ Un ordre du joueur remplace toujours les actions choisies par l'autonomie.
 | Gomme | Glisser pour remettre de l'herbe (revêtement revendu) |
 | Piscine | Glisser un rectangle dans le jardin (hors des pièces, sans objet ni mur dedans) : un bassin d'eau avec sa margelle, 60 Mz la case. On ne le traverse pas à pied ; la gomme le rebouche (revente). Au bord, une **échelle** (« Nager », 1 h) et un **plongeoir** (« Plonger ») du catalogue Jardin. La planche du plongeoir avance au-dessus de l'eau : sa case de devant doit être dans le bassin. Le Mouz fait des longueurs, la tête et les épaules hors de l'eau ; du plongeoir, il saute d'abord en arc jusqu'à l'eau, dans une éclaboussure. Forme, Plaisir et Hygiène montent, l'énergie baisse. Un **transat** (« Bronzer », Plaisir et Énergie) se pose à côté |
 | Toit | Choisir un style (chaume, tuiles rouges, zinc, ardoise) ou « Sans toit », puis cliquer sur le terrain : il couvre toute la maison, au prix des cases couvertes (l'ancien est revendu). On le voit en mode Vivre avec le bouton toit de la barre du haut (touche T) |
+| Sélection | Glisser un rectangle sur une pièce ou un coin de la maison : un menu propose de **copier** ce qu'il contient (murs, sols, portes, fenêtres, papiers peints et meubles, au prix du catalogue), de le **déplacer** (gratuit) ou de le **revendre**. Le morceau suit le pointeur ; R le tourne d'un quart de tour ; clic pour le poser, Échap pour le lâcher. Une copie reste en main pour en poser une autre |
+| Pièces | Une pièce toute faite (cuisine équipée, salle de bain, chambre, salon, coin jardin) à poser d'un coup, comme une copie |
 | Papier | Clic dans une pièce fermée : le papier peint choisi habille la face visible de ses murs (le mur du haut de chaque case, vue trois quarts) ; « Retirer » le revend. Les portes séparent les pièces. Démolir un mur revend aussi son papier |
 | Déplacer | Clic sur un objet pour le reprendre, puis le reposer |
 | ▼ RDC ▲ (barre du haut) ou Page bas / Page haut | Change d'étage : on construit et on achète à l'étage regardé (voir « Les étages ») |
@@ -569,6 +571,21 @@ L'icône de l'appli web vient aussi de ce brief (`assets/app/`). Le stock, les p
 - En jeu, la vie avance à chaque nouveau jour, et les nouvelles s'affichent en bas de l'écran.
 - Sur l'écran du quartier, elle rattrape les jours manquants, 14 au plus.
 - Les anciennes parties classent leurs familles toutes seules : celles qu'on a déjà jouées sont des familles jouées, les autres des habitants.
+
+## Copier, déplacer et pièces toutes faites
+
+L'outil **Sélection** et l'outil **Pièces** du mode Construire manipulent des morceaux de maison (`LotPiece`, `scripts/editor/lot_piece.gd`).
+- **Contenu d'une zone** :
+  - les murs sur ses arêtes, bord compris ;
+  - ses sols ;
+  - les portes et fenêtres dont tous les segments sont dans la zone ;
+  - les papiers peints ;
+  - les meubles entièrement dedans.
+- **Ce qui reste en place** : les escaliers, et un mur du bord partagé avec une pièce voisine (un sol de l'autre côté), avec ses portes et fenêtres, pour que la pièce voisine garde ses murs.
+- **Poser** (`LotEditor.quote_piece`, `paste_piece`) : le morceau doit tenir dans le terrain, sans meuble sur un autre ni mur qui traverse un meuble, sans piscine ni Mouz dans le passage. À l'étage, il faut un plancher sur une pièce fermée. Les murs déjà là ne sont ni doublés ni payés.
+- **Prix** : une copie est un achat neuf ; un déplacement garde les prix et dates d'achat d'origine. Copier, déplacer, revendre et poser une pièce toute faite s'annulent avec « Annuler ».
+- **Le morceau en main** (`PieceController`) : il suit la souris, ou le doigt, dessiné un peu au-dessus de lui. Sur téléphone, la barre de placement (Tourner, Poser, Annuler) remplace R et le clic, et le panneau Construire s'efface le temps de poser.
+- **Les pièces toutes faites** (`data/catalog/pieces/`) sont construites par `tools/construire_pieces.gd`. Leur prix est celui de tout ce qu'elles contiennent : de 1 340 Mz (coin jardin) à 4 490 Mz (cuisine équipée).
 
 ## Les lieux publics
 

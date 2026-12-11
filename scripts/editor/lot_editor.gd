@@ -787,6 +787,200 @@ func _usable_spots(rect: Rect2i, moving: PlacedObject) -> Array[Vector2i]:
 	return spots
 
 
+# --- Zones (outil Sélection, pièces toutes faites) ----------------------------------
+
+## Ce qu'on récupère en revendant tout ce que contient la zone (voir LotPiece.from_area).
+func area_refund(rect: Rect2i) -> int:
+	var snapshot := _snapshot()
+	var refund := _remove_area(rect, false)
+	_restore(snapshot)
+	return refund
+
+
+## Revend tout ce que contient la zone : murs, sols, portes, fenêtres, papiers peints, objets.
+func sell_area(rect: Rect2i) -> bool:
+	if LotPiece.from_area(data, rect).is_empty():
+		return false
+	var snapshot := _snapshot()
+	var refund := _remove_area(rect, true)
+	Wallet.receive(refund)
+	_commit(_restore.bind(snapshot), refund)
+	return true
+
+
+## Devis pour poser `piece` avec son coin haut-gauche en `origin` (niveau regardé). Avec
+## `moving`, c'est la zone qu'on déplace : elle est vidée avant (le déplacement est gratuit).
+## { "cost", "valid", "reason" }.
+func quote_piece(piece: LotPiece, origin: Vector2i, moving := Rect2i()) -> Dictionary:
+	var snapshot := _snapshot()
+	if moving.has_area():
+		_remove_area(moving, false)
+	var result := _apply_piece(piece, origin, moving.has_area())
+	_restore(snapshot)
+	var cost: int = 0 if moving.has_area() else result["cost"]
+	var reason: String = result["reason"]
+	if reason == "" and cost > 0 and not Wallet.can_afford(cost):
+		reason = "Pas assez d'argent"
+	return {"cost": cost, "valid": reason == "", "reason": reason}
+
+
+## Pose `piece` (copie achetée, ou zone `moving` déplacée gratuitement). Annulable.
+func paste_piece(piece: LotPiece, origin: Vector2i, moving := Rect2i()) -> bool:
+	var quote := quote_piece(piece, origin, moving)
+	if not quote["valid"]:
+		return false
+	var snapshot := _snapshot()
+	if moving.has_area():
+		_remove_area(moving, true)
+	var result := _apply_piece(piece, origin, moving.has_area())
+	if result["reason"] != "" or (quote["cost"] > 0 and not Wallet.pay(quote["cost"])):
+		_restore(snapshot)
+		return false
+	_commit(_restore.bind(snapshot), -quote["cost"])
+	return true
+
+
+## Pose les éléments du morceau sur le niveau regardé, en vérifiant chaque règle. Renvoie
+## { "reason" ("" si tout va bien), "cost" (prix de ce qui a été ajouté) }. `keep_prices` : un
+## déplacement garde les prix et dates d'achat d'origine ; une copie est un achat neuf.
+func _apply_piece(piece: LotPiece, origin: Vector2i, keep_prices: bool) -> Dictionary:
+	var cost := 0
+	if not Rect2i(Vector2i.ZERO, lot.size).encloses(Rect2i(origin, piece.size)):
+		return {"reason": "Hors du terrain", "cost": 0}
+	for cell in piece.floors:
+		var target: Vector2i = cell + origin
+		if level_index > 0 and not supports_floor(target):
+			return {"reason": FLOOR_NEEDS_ROOM, "cost": 0}
+		if level_index == 0 and lot.pool.has(target):
+			return {"reason": "La piscine est dans le passage", "cost": 0}
+		data.floors[target] = _fresh(piece.floors[cell], keep_prices, piece.floors[cell].definition.price_per_cell)
+		cost += piece.floors[cell].definition.price_per_cell
+	for edge in piece.walls:
+		var target := LotPiece.shift_edge(edge, origin)
+		if not lot.contains_edge(target) or (level_index == 0 and lot.fences.has(target)):
+			return {"reason": "Une clôture ou le bord du terrain est dans le passage", "cost": 0}
+		if data.walls.has(target):
+			continue
+		data.walls[target] = _fresh(piece.walls[edge], keep_prices, piece.walls[edge].style.price_per_segment)
+		cost += piece.walls[edge].style.price_per_segment
+	for edge in piece.wallpapers:
+		var target := LotPiece.shift_edge(edge, origin)
+		data.wallpapers[target] = _fresh(piece.wallpapers[edge], keep_prices, piece.wallpapers[edge].definition.price_per_segment)
+		cost += piece.wallpapers[edge].definition.price_per_segment
+	for opening in piece.openings:
+		var copy: PlacedOpening = _fresh(opening, keep_prices, opening.definition.price)
+		copy.edge = LotPiece.shift_edge(opening.edge, origin)
+		for i in copy.definition.width_segments:
+			if opening_at_edge(Edges.next_along(copy.edge, i)) != null:
+				return {"reason": "Une porte ou une fenêtre est déjà là", "cost": 0}
+		data.openings.append(copy)
+		cost += opening.definition.price
+	for placed in piece.objects:
+		var copy: PlacedObject = _fresh(placed, keep_prices, placed.definition.price)
+		copy.cell = placed.cell + origin
+		var problem := _piece_object_problem(copy)
+		if problem != "":
+			return {"reason": problem, "cost": 0}
+		data.objects.append(copy)
+		cost += placed.definition.price
+	return {"reason": "", "cost": cost}
+
+
+## Ce qui empêche un objet d'un morceau d'être posé là ("" s'il le peut).
+func _piece_object_problem(ghost: PlacedObject) -> String:
+	var rect := ghost.footprint()
+	if not Rect2i(Vector2i.ZERO, lot.size).encloses(rect):
+		return "Hors du terrain"
+	for other in data.objects:
+		if other.footprint().intersects(rect) and other.definition.blocks_movement == ghost.definition.blocks_movement:
+			return "Place occupée"
+	for y in range(rect.position.y, rect.end.y):
+		for x in range(rect.position.x, rect.end.x):
+			var cell := Vector2i(x, y)
+			if x + 1 < rect.end.x and lot.has_wall(Edges.between(cell, cell + Vector2i.RIGHT), level_index):
+				return "Un mur traverse un objet"
+			if y + 1 < rect.end.y and lot.has_wall(Edges.between(cell, cell + Vector2i.DOWN), level_index):
+				return "Un mur traverse un objet"
+			if level_index > 0 and lot.floor_at(cell, level_index) == null:
+				return "Il faut un plancher sous les objets"
+			if level_index == 0 and lot.pool.has(cell):
+				return "La piscine est dans le passage"
+	if ghost.definition.blocks_movement:
+		for character in world.people:
+			var at := character.get_cell()
+			if Levels.level_of(at) == level_index and rect.has_point(Levels.flat(at)):
+				return "Un Mouz est dans le passage"
+	return ""
+
+
+## L'ouverture posée sur cette arête du niveau regardé, ou null.
+func opening_at_edge(edge: Vector3i) -> PlacedOpening:
+	return lot.opening_at(edge, level_index)
+
+
+## Copie d'un élément : neuve (achetée aujourd'hui) ou à l'identique (déplacée).
+func _fresh(item: Purchase, keep_prices: bool, price: int) -> Purchase:
+	var copy: Purchase = item.duplicate()
+	if not keep_prices:
+		Wallet.stamp(copy, price)
+	return copy
+
+
+## Retire ce que contient la zone du niveau regardé ; renvoie ce que ça vaut à la revente.
+## Un mur du bord partagé avec une pièce voisine (un sol de l'autre côté) reste en place, avec ses
+## portes, fenêtres et papier peint : la pièce voisine garde ses murs.
+## `announce` : les Mouz qui se servaient des objets s'arrêtent (vraie opération, pas un devis).
+func _remove_area(rect: Rect2i, announce: bool) -> int:
+	var refund := 0
+	for edge in data.walls.keys():
+		if LotPiece._edge_inside(edge, rect) and not _shared_edge(edge, rect):
+			refund += Wallet.resale_value(data.walls[edge])
+			data.walls.erase(edge)
+	for edge in data.wallpapers.keys():
+		if LotPiece._edge_inside(edge, rect) and not _shared_edge(edge, rect):
+			refund += Wallet.resale_value(data.wallpapers[edge])
+			data.wallpapers.erase(edge)
+	for cell in data.floors.keys():
+		if rect.has_point(cell):
+			refund += Wallet.resale_value(data.floors[cell])
+			data.floors.erase(cell)
+	for opening in data.openings.duplicate():
+		if LotPiece._opening_inside(opening, rect) and not opening.edges().any(func(e: Vector3i) -> bool: return _shared_edge(e, rect)):
+			refund += Wallet.resale_value(opening)
+			data.openings.erase(opening)
+	for placed in data.objects.duplicate():
+		if rect.encloses(placed.footprint()) and not placed.definition.is_stairs and Catalog.is_sold(placed.definition):
+			refund += Wallet.resale_value(placed)
+			if announce:
+				EventBus.object_displaced.emit(placed)
+			data.objects.erase(placed)
+	return refund
+
+
+## Vrai pour une arête du bord de la zone qui sépare celle-ci d'une case avec un sol (pièce voisine).
+func _shared_edge(edge: Vector3i, rect: Rect2i) -> bool:
+	for cell in Edges.sides(edge):
+		if not rect.has_point(cell) and data.floors.has(cell):
+			return true
+	return false
+
+
+## Photographie du niveau regardé (les listes, pas les éléments) pour revenir en arrière.
+func _snapshot() -> Dictionary:
+	return {"level": level_index, "walls": data.walls.duplicate(), "floors": data.floors.duplicate(),
+			"openings": data.openings.duplicate(), "wallpapers": data.wallpapers.duplicate(),
+			"objects": data.objects.duplicate()}
+
+
+func _restore(snapshot: Dictionary) -> void:
+	var level := lot.level(snapshot["level"])
+	level.walls = snapshot["walls"]
+	level.floors = snapshot["floors"]
+	level.openings = snapshot["openings"]
+	level.wallpapers = snapshot["wallpapers"]
+	level.objects = snapshot["objects"]
+
+
 # --- Interne -------------------------------------------------------------------
 
 func _commit(revert: Callable, money: int) -> void:

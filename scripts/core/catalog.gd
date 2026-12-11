@@ -10,6 +10,8 @@ const FENCES := "res://data/catalog/fences"
 const ROOFS := "res://data/catalog/roofs"
 const OBJECTS := "res://data/catalog/objects"
 const COLLECTIONS := "res://data/catalog/collections"
+## Pièces toutes faites (outil Pièces du mode Construire).
+const PIECES := "res://data/catalog/pieces"
 
 ## Catégories d'objets, dans l'ordre d'affichage : [identifiant, nom, icône].
 const CATEGORIES := [
@@ -72,6 +74,8 @@ static func objects_in(category: StringName) -> Array:
 static func _price(item: Resource) -> int:
 	if item is CollectionDefinition:
 		return item.order
+	if item is PieceDefinition:
+		return item.price()
 	if item is FloorDefinition:
 		return item.price_per_cell
 	if item is RoofDefinition:

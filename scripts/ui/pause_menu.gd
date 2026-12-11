@@ -298,4 +298,5 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Un tracé ou un objet en main : Échap est pour eux.
 func _gesture_in_progress() -> bool:
-	return world != null and (world.build_controller.is_busy() or world.buy_controller.is_busy())
+	return world != null and (world.build_controller.is_busy() or world.buy_controller.is_busy()
+			or world.piece_controller.is_busy())

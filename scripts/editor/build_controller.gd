@@ -6,12 +6,15 @@ extends Node2D
 ##  - porte / fenêtre : cliquer sur un mur (R inverse la charnière d'une porte) ;
 ##  - sol / gomme : glisser pour couvrir un rectangle de cases ;
 ##  - pièce : glisser un rectangle : murs sur le pourtour et sol dedans ;
-##  - papier peint : cliquer dans une pièce fermée.
+##  - papier peint : cliquer dans une pièce fermée ;
+##  - sélection : glisser un rectangle, puis Copier, Déplacer ou Revendre ce qu'il contient (voir
+##    LotPiece et PieceController) ;
+##  - pièces : une pièce toute faite est prise en main (PieceController).
 
 const HANDLE_RADIUS := 7.0
 const PREVIEW_ALPHA := 0.45
 const LINE_TOOLS: Array[StringName] = [&"wall", &"fence", &"demolish"]
-const AREA_TOOLS: Array[StringName] = [&"floor", &"eraser", &"room", &"pool"]
+const AREA_TOOLS: Array[StringName] = [&"floor", &"eraser", &"room", &"pool", &"select"]
 const OPENING_TOOLS: Array[StringName] = [&"door", &"window"]
 
 ## Dernière position du pointeur (souris ou doigt), dans le monde, tirée des événements reçus.
@@ -50,6 +53,41 @@ func _on_tool_selected(p_tool: StringName, p_option: Resource) -> void:
 	tool = p_tool
 	option = p_option
 	_cancel()
+	if editor == null:
+		return
+	var pieces := editor.world.piece_controller
+	pieces.drop()
+	# Une pièce toute faite choisie dans les options : elle est prise en main.
+	if tool == &"pieces" and option is PieceDefinition:
+		pieces.hold(LotPiece.from_lot(option.lot), option.display_name)
+
+
+## Ce qu'on peut faire de la zone sélectionnée.
+func _open_selection_menu(rect: Rect2i) -> void:
+	rect = rect.intersection(Rect2i(Vector2i.ZERO, editor.lot.size))
+	var piece := LotPiece.from_area(editor.data, rect)
+	var title := "Sélection %d × %d" % [rect.size.x, rect.size.y]
+	if piece.is_empty():
+		EventBus.context_menu_requested.emit(title, [{"label": "Rien à prendre ici", "disabled": true}], _screen_point())
+		return
+	var pieces := editor.world.piece_controller
+	var price := piece.price()
+	var refund := editor.area_refund(rect)
+	var options: Array = [
+		{"label": "Copier · %s" % Palette.format_mz(price), "icon": load("res://assets/icons/ink/acheter.svg"),
+			"disabled": not Wallet.can_afford(price),
+			"callback": func() -> void: pieces.hold(piece, "Copie")},
+		{"label": "Déplacer", "icon": load("res://assets/icons/ink/deplacer.svg"),
+			"callback": func() -> void: pieces.hold(piece, "Déplacement", rect)},
+		{"label": "Revendre · +%s" % Palette.format_mz(refund), "icon": load("res://assets/icons/ink/vendre.svg"),
+			"callback": func() -> void: editor.sell_area(rect)},
+		{"label": "Les escaliers restent en place.", "disabled": true},
+	]
+	EventBus.context_menu_requested.emit(title, options, _screen_point())
+
+
+func _screen_point() -> Vector2:
+	return get_viewport().get_canvas_transform() * _pointer
 
 
 func _active() -> bool:
@@ -153,6 +191,8 @@ func _apply_drag() -> void:
 				editor.build_room(_drag_rect(), option)
 		&"pool":
 			editor.build_pool(_drag_rect())
+		&"select":
+			_open_selection_menu(_drag_rect())
 
 
 func _cancel() -> void:
@@ -210,6 +250,9 @@ func _update_preview() -> void:
 				var size := _drag_rect().size
 				text = "Piscine %d × %d" % [size.x, size.y] if quote["valid"] else quote["reason"]
 				cost = quote["cost"]
+			&"select":
+				var size := _drag_rect().size
+				text = "Sélection %d × %d" % [size.x, size.y]
 			&"room":
 				if option is RoomStyle:
 					var quote := editor.quote_room(_drag_rect(), option)
@@ -276,6 +319,9 @@ func _draw_area_preview(cs: float) -> void:
 			for x in range(rect.position.x, rect.end.x):
 				draw_texture_rect(option.texture, Rect2(Vector2(x, y) * cs, Vector2(cs, cs)), false,
 						Color(1, 1, 1, 0.75))
+		_draw_dashed_rect(area, Palette.ACCENT)
+	elif tool == &"select":
+		draw_rect(area, Color(Palette.ACCENT, 0.12))
 		_draw_dashed_rect(area, Palette.ACCENT)
 	else:
 		draw_rect(area, Color(Palette.CRITIQUE, 0.18))

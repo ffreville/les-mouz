@@ -3,10 +3,12 @@ extends PanelContainer
 ## Barre de placement au doigt (téléphone), en bas de l'écran, quand un objet est en main en mode
 ## Acheter (ou déplacé avec l'outil Déplacer) : Tourner, Poser, Revendre (objet déplacé), Annuler.
 ## Elle remplace R, le clic, Suppr et Échap. L'objet suit le doigt posé sur la maison.
+## Elle sert aussi aux morceaux de maison (PieceController : copie, déplacement, pièce toute faite).
 
 const BUTTON_HEIGHT := 44.0
 
-var _buy: BuyController
+## Ce qui est en main en ce moment (BuyController ou PieceController).
+var _buy: Node
 var _sell := Button.new()
 
 
@@ -30,12 +32,16 @@ func _ready() -> void:
 	row.add_child(_button("Annuler", "annuler", &"QuietButton", func() -> void: _buy.drop()))
 
 
-func setup(buy: BuyController) -> void:
-	_buy = buy
-	_buy.holding_changed.connect(_on_holding_changed)
+## Ajoute une source (elle doit avoir turn, place, drop, sell_moving, is_moving et holding_changed).
+func setup(source: Node) -> void:
+	source.holding_changed.connect(_on_holding_changed.bind(source))
 
 
-func _on_holding_changed(holding: bool) -> void:
+func _on_holding_changed(holding: bool, source: Node) -> void:
+	if holding:
+		_buy = source
+	elif source != _buy:
+		return
 	visible = holding
 	_sell.visible = holding and _buy.is_moving()
 

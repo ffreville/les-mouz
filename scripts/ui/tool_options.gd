@@ -45,6 +45,9 @@ func show_for(tool: StringName) -> void:
 			columns = 2
 			items = [_no_wallpaper()]
 			items.append_array(Catalog.load_folder(Catalog.WALLPAPERS))
+		&"pieces":
+			columns = 1
+			items = Catalog.load_folder(Catalog.PIECES)
 		&"door", &"window":
 			columns = 2
 			var kind := OpeningDefinition.Kind.DOOR if tool == &"door" else OpeningDefinition.Kind.WINDOW
@@ -55,7 +58,9 @@ func show_for(tool: StringName) -> void:
 	var group := ButtonGroup.new()
 	for item in items:
 		var card: Button
-		if item is RoofDefinition:
+		if item is PieceDefinition:
+			card = _piece_card(item)
+		elif item is RoofDefinition:
 			card = _roof_card(item)
 		elif item is WallpaperDefinition:
 			card = _wallpaper_card(item)
@@ -174,6 +179,22 @@ static func _no_roof() -> RoofDefinition:
 
 
 ## Carte d'un style de toit : vignette du petit toit (brief n° 8), nom, prix par case.
+## Carte d'une pièce toute faite : son plan, son nom, son prix.
+func _piece_card(definition: PieceDefinition) -> Button:
+	var card := _card(Vector2(0, 64))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var plan := LotPlan.new(definition.lot, Vector2(56, 48))
+	plan.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(plan)
+	var text := _name_and_price(definition.display_name, definition.price())
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(text)
+	card.tooltip_text = definition.description
+	_fill(card, row)
+	return card
+
+
 func _roof_card(definition: RoofDefinition) -> Button:
 	var card := _card(Vector2(113, 48))
 	var row := HBoxContainer.new()

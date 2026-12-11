@@ -74,6 +74,8 @@ var weather_sky := WeatherSky.new()
 @onready var editor: LotEditor = $LotEditor
 @onready var build_controller: BuildController = $BuildController
 @onready var buy_controller: BuyController = $BuyController
+## Morceau de maison en main (copie, déplacement, pièce toute faite).
+var piece_controller := PieceController.new()
 @onready var camera: CameraController = %Camera
 @onready var auto_saver: AutoSaver = $AutoSaver
 
@@ -110,6 +112,8 @@ func _ready() -> void:
 		auto_saver.setup(self)
 	build_controller.setup(editor)
 	buy_controller.setup(editor)
+	add_child(piece_controller)
+	piece_controller.setup(editor)
 	_make_layers()
 	# Les murs du haut du terrain montent de 64 px au-dessus de leur ligne.
 	camera.set_bounds(Rect2(Vector2(0, -WALL_MARGIN), Vector2(lot.size * lot.cell_size) + Vector2(0, WALL_MARGIN)))
@@ -265,7 +269,7 @@ func _apply_view() -> void:
 				if level < view_level else Color.TRANSPARENT
 	grid_overlay.show_level(view_level)
 	# Grille et aperçus de l'éditeur passent au-dessus du niveau regardé.
-	for overlay in [grid_overlay, build_controller, buy_controller]:
+	for overlay in [grid_overlay, build_controller, buy_controller, piece_controller]:
 		overlay.z_index = view_level * LEVEL_Z + LEVEL_Z - 1
 
 
