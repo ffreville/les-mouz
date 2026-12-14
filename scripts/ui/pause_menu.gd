@@ -407,6 +407,8 @@ func _show_accounts() -> void:
 		child.queue_free()
 	var accounts := world.accounts
 	var total := accounts.summary()
+	_accounts_list.add_child(_section("La maison"))
+	_accounts_list.add_child(_house_value_row())
 	_accounts_list.add_child(_section("%d derniers jours" % Accounts.SUMMARY_DAYS))
 	_accounts_list.add_child(_money_row(null, "Entrées", total[0], false))
 	_accounts_list.add_child(_money_row(null, "Sorties", -total[1], false))
@@ -473,6 +475,35 @@ func _money_row(icon_texture: Texture2D, text: String, amount: int, strong: bool
 	value.add_theme_color_override("font_color", Palette.GAIN if amount > 0 else (Palette.CRITIQUE if amount < 0 else Palette.ENCRE_DOUCE))
 	row.add_child(value)
 	return row
+
+
+## Ce que vaudrait la maison à la revente, et l'effet de la beauté de ses pièces sur ce prix.
+func _house_value_row() -> VBoxContainer:
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 2)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	var name := Label.new()
+	name.text = "Valeur de la maison"
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name)
+	var value := Label.new()
+	value.text = Palette.format_mz(Neighborhood.price_of(world.lot))
+	value.theme_type_variation = &"StrongLabel"
+	row.add_child(value)
+	box.add_child(row)
+	var score := RoomBeauty.house_score(world.lot)
+	var detail := Label.new()
+	detail.theme_type_variation = &"MutedLabel"
+	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if score < 0.0:
+		detail.text = "Pas encore de pièce fermée : la beauté ne compte pas."
+	else:
+		var effect := roundi((RoomBeauty.price_factor(world.lot) - 1.0) * 100.0)
+		detail.text = "Beauté des pièces : %d · %s · prix %s%d %%" % [roundi(score), RoomBeauty.label(score),
+				"+" if effect >= 0 else "−", absi(effect)]
+	box.add_child(detail)
+	return box
 
 
 func _bar(ratio: float, gain: bool) -> Control:

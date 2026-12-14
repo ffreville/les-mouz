@@ -64,6 +64,8 @@ var outings := Outings.new()
 var goals := Goals.new()
 ## Comptes de la famille (entrées et sorties par poste).
 var accounts := Accounts.new()
+## Beauté des pièces (étiquettes en Construire et Acheter, plaisir en Vivre).
+var beauty := Beauty.new()
 ## Évanouissements et morts (besoins au plus bas).
 var mortality := Mortality.new()
 ## Ambiances sonores (pluie, café, marché, feu).
@@ -159,6 +161,8 @@ func _ready() -> void:
 	accounts.setup()
 	add_child(mortality)
 	mortality.setup(self)
+	add_child(beauty)
+	beauty.setup(self)
 	add_child(ambience)
 	ambience.setup(self)
 	add_child(goals)

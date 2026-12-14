@@ -700,6 +700,29 @@ Au bout de la rue, la **place des Tilleuls** a trois lieux publics, construits p
 
 Les rayons, les étals et les icônes (« Sortir », épicerie, parc, garde-manger) viennent du brief n° 11 de Claude Design. On fait les courses devant le rayon (côté face avant), et on vend derrière l'étal, sous son auvent (`SmartObject.SIDES`, comme le comptoir de la boutique).
 
+## La beauté des pièces
+
+Chaque pièce fermée reçoit une note de beauté de 0 à 100. Elle est calculée par `RoomBeauty` (`scripts/lot/room_beauty.gd`) à partir du terrain seul, et additionne sept parts :
+
+| Part | Points | Pour le maximum |
+|---|---|---|
+| Espace | 15 | 12 cases ou plus (rien sous 2 cases) |
+| Sol | 10 | un sol posé sur toutes les cases |
+| Murs | 10 | du papier peint sur tous les murs de la pièce |
+| Fenêtres | 20 | un segment de fenêtre par 10 cases, 4 au plus |
+| Lumière | 10 | une lampe ou une cheminée par 15 cases, 3 au plus |
+| Déco | 25 | 30 Mz d'objets de déco par case, entre 150 et 1 500 Mz ; les autres meubles comptent pour un cinquième de leur prix |
+| Ordre | 10 | les 10 points moins 5 par flaque, 4 par objet en panne, 10 par objet en feu, et 5 si plus de 60 % des cases sont occupées |
+
+La note donne une appréciation : Triste (moins de 20), Simple, Agréable (40 à 59), Belle (60 à 79), Magnifique (80 et plus).
+
+- **Dans l'éditeur** : en Construire et en Acheter, chaque pièce du niveau regardé porte une étiquette avec sa note, son appréciation et ce qui lui manque le plus (« + des fenêtres »). L'étiquette se met à jour à chaque changement (`Beauty`, `scripts/core/beauty.gd`).
+- **Sur l'humeur** : un Mouz dans une pièce gagne ou perd du plaisir selon sa beauté, `(note − 40) / 20` points par heure. Ça va de −2 dans une pièce triste à +3 dans une pièce magnifique. Dehors, rien ne change.
+- **Sur le prix** : une maison se vend selon la beauté moyenne de ses pièces, pondérée par leur taille.
+  - À 40, le prix ne change pas ; à 100, il monte de 30 % ; à 0, il baisse de 20 % (`RoomBeauty.price_factor`, dans `Neighborhood.price_of`).
+  - Ça compte quand on déménage, et pour les maisons à vendre du quartier.
+  - La page **Comptes de la famille** affiche la valeur de la maison et la beauté de ses pièces.
+
 ## Les besoins au plus bas
 
 `Mortality` (`scripts/core/mortality.gd`, enfant du monde) donne des conséquences aux besoins vides :

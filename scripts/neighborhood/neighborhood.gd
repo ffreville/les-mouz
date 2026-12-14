@@ -221,7 +221,7 @@ static func lot_value(lot: Lot) -> int:
 
 ## Prix d'achat d'un terrain (0 pour un terrain nu).
 static func price_of(lot: Lot) -> int:
-	return int(round(lot_value(lot) * PRICE_RATIO / PRICE_STEP)) * PRICE_STEP
+	return int(round(lot_value(lot) * PRICE_RATIO * RoomBeauty.price_factor(lot) / PRICE_STEP)) * PRICE_STEP
 
 
 ## Une famille tirée au hasard, avec un nom et des prénoms pas encore pris dans le quartier.
