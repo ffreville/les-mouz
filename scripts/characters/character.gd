@@ -57,7 +57,6 @@ var fainted := false:
 		body.lying_rotation = FAINT_ROTATION if value else 0.0
 		body.lying_pivot = FAINT_PIVOT if value else Vector2(16, 8)
 		body.position = FAINT_OFFSET if value else Vector2.ZERO
-		bubble.visible = not value
 		queue_redraw()
 
 ## Vrai quand le joueur contrôle ce personnage.

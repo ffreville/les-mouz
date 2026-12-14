@@ -8,6 +8,10 @@ const RING_RADIUS := 15.0
 const RING_WIDTH := 3.0
 
 var _queue: ActionQueue
+## État affiché quand il ne fait rien (évanoui, affamé, en deuil : voir Mortality), avec un anneau
+## de 0 à 1 (négatif : pas d'anneau).
+var status: Texture2D
+var status_progress := -1.0
 
 
 func setup(queue: ActionQueue) -> void:
@@ -16,22 +20,22 @@ func setup(queue: ActionQueue) -> void:
 
 func _process(_delta: float) -> void:
 	var action := _running_action()
-	visible = action != null
+	visible = action != null or status != null
 	if visible:
 		queue_redraw()
 
 
 func _draw() -> void:
 	var action := _running_action()
-	if action == null:
+	if action == null and status == null:
 		return
 	draw_circle(Vector2.ZERO, RADIUS, Color.WHITE)
 	draw_arc(Vector2.ZERO, RADIUS, 0.0, TAU, 32, Palette.CONTOUR, 2.0, true)
-	var progress := action.get_progress()
+	var progress := action.get_progress() if action != null else status_progress
 	if progress > 0.0:
 		draw_arc(Vector2.ZERO, RING_RADIUS, -PI / 2, -PI / 2 + TAU * progress, 32,
 				Palette.ACCENT, RING_WIDTH, true)
-	var icon := action.definition.icon
+	var icon := action.definition.icon if action != null else status
 	if icon != null:
 		draw_texture_rect(icon, Rect2(-Vector2.ONE * ICON_SIZE / 2, Vector2.ONE * ICON_SIZE), false)
 

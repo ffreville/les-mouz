@@ -1560,3 +1560,41 @@ Le bureau a une place `assis`, sur la chaise, l'enfant face au plateau. Comme po
 - `ecole` : un petit bâtiment d'école, avec son toit, sa cloche sur le faîte, sa porte et ses fenêtres ;
 - `bulletin` : une feuille au coin corné, avec deux lignes et une note entourée en bas ;
 - `bon_eleve` : une étoile sur sa tige, comme une médaille.
+
+## Brief n° 14 · La pierre tombale et les besoins au plus bas
+
+Planche de contrôle : `apercu_tombe.png`. Elle montre :
+
+- un coin du jardin, où Samir se recueille à côté de la stèle, avec sa bulle ;
+- la stèle dans ses trois vues, avec sa vue de dessus et sa vignette ;
+- les quatre icônes à 24 et 48 px, en encre et en blanc.
+
+Les tailles et les couleurs sont aussi dans `tokens.json`, section `tombe`.
+
+Le ton reste doux : une pierre grise et claire, des fleurs, un cœur. Il n'y a ni croix, ni crâne, ni couleurs sombres.
+
+### 1. La pierre tombale (`tombe`, 1 × 1, collection `pierre`)
+
+- **Fichiers** :
+  - les vues `svg/sprites/tombe_pierre_<bas|haut|gauche>.svg` ; `droite` est le miroir de `gauche` ;
+  - la vue de dessus `svg/sprites/tombe_pierre.svg`, en 32 × 32 ;
+  - la vignette `svg/vignettes/tombe_pierre.svg`, en 104 × 72.
+- **Taille** : 32 × 58 dans toutes les vues. La stèle monte à z = 26, et l'image a le format des petits objets du jardin, avec le bas de la case au bas de l'image.
+- **La forme** : une stèle arrondie de 18 px de large et 5 px d'épaisseur, en pierre grise douce.
+  - La face est `#B9B4C4`, le dessus de l'arrondi `#D9D5E2` et les côtés `#A29DB0`.
+  - Elle est posée sur un petit socle, au milieu d'un carré d'herbe aux coins arrondis.
+- **La gravure** (vue `bas` seulement) :
+  - un cœur `#6E6880` ;
+  - deux lignes pour le nom, sans texte ;
+  - un liseré clair qui suit l'arrondi.
+- **La vue `haut`** montre le dos de la stèle, lisse et sans gravure.
+- **Les fleurs** : cinq petites fleurs au pied, côté gravure, en rose, blanc, jaune et lilas. Deux autres poussent derrière.
+
+### 2. Les icônes
+
+`se_recueillir`, `evanoui`, `deuil` et `affame`, en 24 × 24, en `encre` et en `blanc` :
+
+- `se_recueillir` : une fleur posée au sol, sa tige couchée, avec un petit cœur au-dessus ;
+- `evanoui` : un Mouz allongé par terre, avec deux étoiles et un point au-dessus de la tête ;
+- `deuil` : une fleur qui penche sur sa tige, avec une larme à côté ;
+- `affame` : une assiette vide entre une fourchette et un point d'exclamation.

@@ -717,7 +717,12 @@ Les rayons, les étals et les icônes (« Sortir », épicerie, parc, garde-mang
 - **Fin de famille** : quand le dernier Mouz meurt, une page l'annonce. « Retour au quartier » remet la maison en vente, avec ses meubles et la tombe.
 - **Réglage** : « Mort des Mouz : oui / non » dans le menu du jeu (réglage `jeu/mort` de `user://reglages.cfg`, commun à toutes les parties). Sans la mort, la faim à zéro ne tue pas, mais on s'évanouit toujours.
 
-Le compte de faim et les évanouissements en cours sont sauvegardés. Les dessins de la tombe et les icônes sont demandés à Claude Design (`docs/brief-claude-design-14.md`) ; en attendant, ce sont des dessins provisoires.
+La bulle au-dessus du Mouz montre son état quand il ne fait rien :
+- **évanoui**, avec un anneau qui se remplit jusqu'au réveil ;
+- **affamé**, avec un anneau qui se remplit vers les 24 h, si la mort est activée ;
+- **en deuil**, pendant 6 h, chez les autres membres de la famille.
+
+Le compte de faim, les évanouissements et les deuils en cours sont sauvegardés. Les dessins viennent du brief n° 14 de Claude Design (`docs/brief-claude-design-14.md`) : la pierre tombale en trois vues, sa vue de dessus et sa vignette, et les icônes `se_recueillir`, `evanoui`, `deuil` et `affame`.
 
 ## Les coups durs
 

@@ -23,6 +23,11 @@ const WAKE_ENERGY := 25.0
 ## Deuil des autres membres de la famille.
 const GRIEF := {&"plaisir": -45.0, &"social": -20.0}
 const TOMB := preload("res://data/catalog/objects/tombe.tres")
+## Heures pendant lesquelles la bulle des autres membres montre le deuil.
+const MOURNING_HOURS := 6.0
+const FAINTED_ICON := preload("res://assets/icons/ink/evanoui.svg")
+const HUNGRY_ICON := preload("res://assets/icons/ink/affame.svg")
+const MOURNING_ICON := preload("res://assets/icons/ink/deuil.svg")
 const CAUSES := {&"faim": "de faim"}
 
 ## La mort est activée (réglage partagé par toutes les parties).
@@ -39,6 +44,8 @@ var world: World
 var starving: Dictionary[String, float] = {}
 ## Minutes d'évanouissement restantes, par Mouz (id de fiche).
 var fainted: Dictionary[String, float] = {}
+## Minutes de deuil restantes (bulle), par Mouz (id de fiche).
+var mourning: Dictionary[String, float] = {}
 
 
 static func load_setting() -> void:
@@ -62,6 +69,29 @@ func _on_ticked(game_minutes: float) -> void:
 		_update_faint(character, game_minutes)
 		if is_instance_valid(character) and character in world.characters:
 			_update_hunger(character, game_minutes)
+		if is_instance_valid(character) and character in world.characters:
+			_update_bubble(character, game_minutes)
+
+
+## La bulle d'état : évanoui (temps restant), affamé (vers la mort), en deuil.
+func _update_bubble(character: Character, game_minutes: float) -> void:
+	var id := String(character.profile.id)
+	if mourning.has(id):
+		mourning[id] -= game_minutes
+		if mourning[id] <= 0.0:
+			mourning.erase(id)
+	var bubble := character.bubble
+	if fainted.has(id):
+		bubble.status = FAINTED_ICON
+		bubble.status_progress = 1.0 - fainted[id] / FAINT_MINUTES
+	elif starving.has(id):
+		bubble.status = HUNGRY_ICON
+		bubble.status_progress = starving[id] / (STARVE_HOURS * 60.0) if enabled else -1.0
+	elif mourning.has(id):
+		bubble.status = MOURNING_ICON
+		bubble.status_progress = -1.0
+	else:
+		bubble.status = null
 
 
 # --- Évanouissement -------------------------------------------------------------------
@@ -157,6 +187,7 @@ func die(character: Character, cause: StringName) -> void:
 		var closeness := clampf(other.relationships.get_value(character) / 100.0, 0.0, 1.0)
 		for need_id in GRIEF:
 			other.needs.change(need_id, GRIEF[need_id] * (0.5 + closeness))
+		mourning[String(other.profile.id)] = MOURNING_HOURS * 60.0
 	_place_tomb(cell, level, "Ici repose %s, %s %s le jour %d" \
 			% [name, _agree(character, "mort"), CAUSES.get(cause, ""), GameClock.get_day()])
 	Sfx.play(&"alerte")
@@ -241,7 +272,7 @@ func _drop_everything(character: Character) -> void:
 # --- Sauvegarde -----------------------------------------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"starving": starving.duplicate(), "fainted": fainted.duplicate()}
+	return {"starving": starving.duplicate(), "fainted": fainted.duplicate(), "mourning": mourning.duplicate()}
 
 
 func restore(data: Dictionary) -> void:
@@ -253,6 +284,10 @@ func restore(data: Dictionary) -> void:
 	for id in data.get("starving", {}):
 		if ids.has(id):
 			starving[id] = float(data["starving"][id])
+	mourning.clear()
+	for id in data.get("mourning", {}):
+		if ids.has(id):
+			mourning[id] = float(data["mourning"][id])
 	for id in data.get("fainted", {}):
 		if ids.has(id):
 			fainted[id] = float(data["fainted"][id])
