@@ -64,7 +64,7 @@ func quote_walls(edges: Array[Vector3i], style: WallStyleDefinition) -> Dictiona
 
 func build_walls(edges: Array[Vector3i], style: WallStyleDefinition) -> bool:
 	var quote := quote_walls(edges, style)
-	if not quote["valid"] or not Wallet.pay(quote["cost"]):
+	if not quote["valid"] or not Wallet.pay(quote["cost"], &"maison"):
 		return false
 	_commit(_place_walls(quote["edges"], style), -quote["cost"])
 	return true
@@ -140,10 +140,10 @@ func _crosses_no_object(edge: Vector3i) -> bool:
 func build_room(rect: Rect2i, style: RoomStyle) -> bool:
 	var quote := quote_room(rect, style)
 	var cost: int = quote["cost"]
-	if not quote["valid"] or (cost > 0 and not Wallet.pay(cost)):
+	if not quote["valid"] or (cost > 0 and not Wallet.pay(cost, &"maison")):
 		return false
 	if cost < 0:
-		Wallet.receive(-cost)
+		Wallet.receive(-cost, &"maison")
 	var remove_walls := _place_walls(quote["edges"], style.wall)
 	var previous := _replace_floors(quote["cells"], style.floor)
 	var revert := func() -> void:
@@ -200,7 +200,7 @@ func demolish_walls(edges: Array[Vector3i]) -> bool:
 	for opening in openings:
 		data.openings.erase(opening)
 		EventBus.item_sold.emit(opening, Wallet.resale_value(opening))
-	Wallet.receive(quote["refund"])
+	Wallet.receive(quote["refund"], &"maison")
 	var revert := func() -> void:
 		for edge in removed:
 			data.walls[edge] = removed[edge]
@@ -257,10 +257,10 @@ func quote_fences(edges: Array[Vector3i], definition: FenceDefinition) -> Dictio
 func build_fences(edges: Array[Vector3i], definition: FenceDefinition) -> bool:
 	var quote := quote_fences(edges, definition)
 	var cost: int = quote["cost"]
-	if not quote["valid"] or (cost > 0 and not Wallet.pay(cost)):
+	if not quote["valid"] or (cost > 0 and not Wallet.pay(cost, &"maison")):
 		return false
 	if cost < 0:
-		Wallet.receive(-cost)
+		Wallet.receive(-cost, &"maison")
 	var previous: Dictionary = {}
 	for edge in quote["edges"]:
 		previous[edge] = lot.fences.get(edge)
@@ -296,7 +296,7 @@ func quote_opening(edge: Vector3i, definition: OpeningDefinition) -> Dictionary:
 func place_opening(edge: Vector3i, definition: OpeningDefinition, swing_positive: bool,
 		hinge_flipped: bool) -> bool:
 	var quote := quote_opening(edge, definition)
-	if not quote["valid"] or not Wallet.pay(quote["cost"]):
+	if not quote["valid"] or not Wallet.pay(quote["cost"], &"maison"):
 		return false
 	var opening := PlacedOpening.new()
 	opening.definition = definition
@@ -357,7 +357,7 @@ func quote_pool(rect: Rect2i) -> Dictionary:
 
 func build_pool(rect: Rect2i) -> bool:
 	var quote := quote_pool(rect)
-	if not quote["valid"] or not Wallet.pay(quote["cost"]):
+	if not quote["valid"] or not Wallet.pay(quote["cost"], &"maison"):
 		return false
 	var cells: Array = quote["cells"]
 	for cell in cells:
@@ -398,10 +398,10 @@ func quote_roof(definition: RoofDefinition) -> Dictionary:
 func set_roof(definition: RoofDefinition) -> bool:
 	var quote := quote_roof(definition)
 	var cost: int = quote["cost"]
-	if not quote["valid"] or (cost > 0 and not Wallet.pay(cost)):
+	if not quote["valid"] or (cost > 0 and not Wallet.pay(cost, &"maison")):
 		return false
 	if cost < 0:
-		Wallet.receive(-cost)
+		Wallet.receive(-cost, &"maison")
 	var previous := lot.roof
 	if previous != null:
 		EventBus.item_sold.emit(previous, Wallet.resale_value(previous))
@@ -447,10 +447,10 @@ func quote_wallpaper(cell: Vector2i, definition: WallpaperDefinition) -> Diction
 func apply_wallpaper(cell: Vector2i, definition: WallpaperDefinition) -> bool:
 	var quote := quote_wallpaper(cell, definition)
 	var cost: int = quote["cost"]
-	if not quote["valid"] or (cost > 0 and not Wallet.pay(cost)):
+	if not quote["valid"] or (cost > 0 and not Wallet.pay(cost, &"maison")):
 		return false
 	if cost < 0:
-		Wallet.receive(-cost)
+		Wallet.receive(-cost, &"maison")
 	var previous: Dictionary = {}
 	for edge in quote["edges"]:
 		previous[edge] = data.wallpapers.get(edge)
@@ -513,10 +513,10 @@ func paint_floor(rect: Rect2i, definition: FloorDefinition) -> bool:
 	if not quote["valid"]:
 		return false
 	var cost: int = quote["cost"]
-	if cost > 0 and not Wallet.pay(cost):
+	if cost > 0 and not Wallet.pay(cost, &"maison"):
 		return false
 	if cost < 0:
-		Wallet.receive(-cost)
+		Wallet.receive(-cost, &"maison")
 	var previous := _replace_floors(quote["cells"], definition)
 	_commit(_restore_floors.bind(previous), -cost)
 	return true
@@ -543,7 +543,7 @@ func erase_floor(rect: Rect2i) -> bool:
 	var quote := quote_erase(rect)
 	if not quote["valid"]:
 		return false
-	Wallet.receive(quote["refund"])
+	Wallet.receive(quote["refund"], &"maison")
 	var previous := _replace_floors(quote["cells"], null)
 	var filled: Dictionary = {}
 	for cell in quote["pool"]:
@@ -620,7 +620,7 @@ func quote_object(definition: SmartObjectDefinition, cell: Vector2i, rotation: i
 func buy_object(definition: SmartObjectDefinition, cell: Vector2i, rotation: int,
 		collection: StringName = &"") -> bool:
 	var quote := quote_object(definition, cell, rotation)
-	if not quote["valid"] or not Wallet.pay(quote["cost"]):
+	if not quote["valid"] or not Wallet.pay(quote["cost"], &"maison"):
 		return false
 	var placed := PlacedObject.new()
 	placed.definition = definition
@@ -643,7 +643,7 @@ func sell_object(placed: PlacedObject) -> bool:
 	var refund := Wallet.resale_value(placed)
 	EventBus.object_displaced.emit(placed)
 	data.objects.erase(placed)
-	Wallet.receive(refund)
+	Wallet.receive(refund, &"maison")
 	EventBus.item_sold.emit(placed, refund)
 	_commit(func() -> void: data.objects.append(placed), refund)
 	return true
@@ -675,7 +675,7 @@ func restyle_object(placed: PlacedObject, collection: StringName) -> bool:
 	if placed not in data.objects or not placed.definition.sprites.has(collection):
 		return false
 	var cost := restyle_cost(placed)
-	if not Wallet.pay(cost):
+	if not Wallet.pay(cost, &"maison"):
 		return false
 	var old_collection := placed.collection
 	var old_day := placed.bought_day
@@ -803,7 +803,7 @@ func sell_area(rect: Rect2i) -> bool:
 		return false
 	var snapshot := _snapshot()
 	var refund := _remove_area(rect, true)
-	Wallet.receive(refund)
+	Wallet.receive(refund, &"maison")
 	_commit(_restore.bind(snapshot), refund)
 	return true
 
@@ -833,7 +833,7 @@ func paste_piece(piece: LotPiece, origin: Vector2i, moving := Rect2i()) -> bool:
 	if moving.has_area():
 		_remove_area(moving, true)
 	var result := _apply_piece(piece, origin, moving.has_area())
-	if result["reason"] != "" or (quote["cost"] > 0 and not Wallet.pay(quote["cost"])):
+	if result["reason"] != "" or (quote["cost"] > 0 and not Wallet.pay(quote["cost"], &"maison")):
 		_restore(snapshot)
 		return false
 	_commit(_restore.bind(snapshot), -quote["cost"])

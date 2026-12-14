@@ -365,7 +365,7 @@ func _sell(customer: Character) -> void:
 		return
 	stock.erase(item)
 	var amount := price_of(item)
-	Wallet.receive(amount)
+	Wallet.receive(amount, &"boutique")
 	sales_today += amount
 	_change_reputation(PRICE_REPUTATION[prices])
 	EventBus.home_income.emit(seller, amount)

@@ -160,7 +160,7 @@ func _sell_at_market(seller: Character) -> void:
 		sold += 1
 	if sold == 0:
 		return
-	Wallet.receive(total)
+	Wallet.receive(total, &"boutique")
 	EventBus.home_income.emit(seller, total)
 	EventBus.notice.emit("%s a vendu %d produit%s au marché : +%s" % [seller.get_display_name(), sold,
 			"s" if sold > 1 else "", Palette.format_mz(total)])

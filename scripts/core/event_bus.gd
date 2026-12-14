@@ -48,6 +48,8 @@ signal lot_changed
 ## Le solde a changé de `delta` (négatif pour une dépense).
 @warning_ignore("unused_signal")
 signal money_changed(funds: int, delta: int)
+## Le même mouvement, avec son poste (voir Accounts) ; pas émis au chargement d'une partie.
+signal money_moved(delta: int, category: StringName)
 ## Un élément du catalogue a été acheté (`item` : PlacedWall, PlacedFloor, PlacedOpening ou PlacedObject).
 @warning_ignore("unused_signal")
 signal item_bought(item: Resource, price: int)

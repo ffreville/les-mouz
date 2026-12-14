@@ -171,7 +171,7 @@ func _return_home(paid: bool) -> void:
 	_character.visible = true
 	if paid and definition != null:
 		var pay := salary()
-		Wallet.receive(pay)
+		Wallet.receive(pay, &"salaires")
 		for need_id in definition.need_changes:
 			if _character.needs.has_need(need_id):
 				_character.needs.change(need_id, definition.need_changes[need_id])

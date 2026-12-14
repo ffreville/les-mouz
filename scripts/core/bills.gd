@@ -81,7 +81,7 @@ func total_due() -> int:
 ## Paie toutes les factures si l'argent suffit ; rétablit l'électricité.
 func pay_all() -> bool:
 	var total := total_due()
-	if total == 0 or not Wallet.pay(total):
+	if total == 0 or not Wallet.pay(total, &"factures"):
 		return false
 	pending.clear()
 	if power_cut:

@@ -235,7 +235,7 @@ func _report() -> void:
 	last_report = step[1]
 	var text := "Bulletin de %s : %s / 20, %s." % [_character.get_display_name(), format_mark(average), step[1].to_lower()]
 	if step[2] > 0:
-		Wallet.receive(step[2])
+		Wallet.receive(step[2], &"primes")
 		text += " Les grands-parents envoient %s !" % Palette.format_mz(step[2])
 	EventBus.report_card.emit(_character, average, step[1])
 	EventBus.notice.emit(text)

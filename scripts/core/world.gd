@@ -62,6 +62,8 @@ var shop := Shop.new()
 var outings := Outings.new()
 ## Objectifs et succès de la famille.
 var goals := Goals.new()
+## Comptes de la famille (entrées et sorties par poste).
+var accounts := Accounts.new()
 ## Ambiances sonores (pluie, café, marché, feu).
 var ambience := Ambience.new()
 ## Le temps dessiné : saison et neige au sol, pluie et neige qui tombent.
@@ -151,6 +153,8 @@ func _ready() -> void:
 	mishaps.setup(self, not played_before)
 	add_child(shop)
 	shop.setup(self)
+	add_child(accounts)
+	accounts.setup()
 	add_child(ambience)
 	ambience.setup(self)
 	add_child(goals)

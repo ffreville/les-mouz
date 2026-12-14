@@ -9,6 +9,9 @@ const ROLL_TIME := 0.4
 const PILL_TIME := 1.2
 const PILL_RISE := 12.0
 
+## Clic (ou toucher) sur l'argent : le HUD ouvre les comptes de la famille.
+signal pressed
+
 var _amount := Label.new()
 var _shown_funds: float = 0.0
 var _pill := PanelContainer.new()
@@ -24,6 +27,8 @@ func _ready() -> void:
 	custom_minimum_size.y = 36
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	add_theme_stylebox_override("panel", style)
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	tooltip_text = "Comptes de la famille"
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -92,3 +97,9 @@ func _show_pill(delta: int) -> void:
 	_pill_tween.tween_property(_pill, "global_position:y", start.y - PILL_RISE, PILL_TIME)
 	_pill_tween.tween_property(_pill, "modulate:a", 0.0, PILL_TIME).set_ease(Tween.EASE_IN)
 	_pill_tween.chain().tween_callback(_pill.hide)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		pressed.emit()
+		accept_event()

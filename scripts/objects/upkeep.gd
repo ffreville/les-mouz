@@ -73,7 +73,7 @@ func repairman_fee(smart_object: SmartObject) -> int:
 func call_repairman(smart_object: SmartObject) -> bool:
 	if not smart_object.placed.is_broken() or smart_object.placed.repair_at > 0.0:
 		return false
-	if not Wallet.pay(repairman_fee(smart_object)):
+	if not Wallet.pay(repairman_fee(smart_object), &"reparations"):
 		EventBus.notice.emit("Pas assez d'argent pour le réparateur.")
 		return false
 	smart_object.placed.repair_at = GameClock.total_minutes + REPAIRMAN_DELAY

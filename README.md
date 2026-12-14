@@ -572,6 +572,26 @@ L'icône de l'appli web vient aussi de ce brief (`assets/app/`). Le stock, les p
 - Sur l'écran du quartier, elle rattrape les jours manquants, 14 au plus.
 - Les anciennes parties classent leurs familles toutes seules : celles qu'on a déjà jouées sont des familles jouées, les autres des habitants.
 
+## Les comptes de la famille
+
+`Accounts` (`scripts/core/accounts.gd`, enfant du monde) tient le relevé de l'argent de la famille.
+- **Chaque mouvement a un poste** : `Wallet.pay` et `Wallet.receive` prennent un poste, et `EventBus.money_moved` le transmet. Le chargement d'une partie n'est pas compté.
+- **Postes** :
+  - salaires ;
+  - boutique et marché ;
+  - travaux à la maison (articles, tableaux…) ;
+  - primes et cadeaux (objectifs, bulletins, cambrioleur arrêté) ;
+  - factures ;
+  - courses et sorties ;
+  - maison et meubles (achats, reventes, annulations) ;
+  - réparations ;
+  - divers.
+- **Conservation** : le relevé garde 14 jours, par jour et par poste, en entrées et en sorties. Il est sauvegardé avec la famille.
+- **La page « Comptes de la famille »** s'ouvre depuis le menu du jeu, ou en touchant l'argent dans la barre du haut. Elle montre :
+  - le bilan des 7 derniers jours (entrées, sorties, solde) ;
+  - les postes, les plus gros d'abord, avec une barre verte ou rouge ;
+  - le détail jour par jour.
+
 ## L'école
 
 `MouzSchool` (`scripts/characters/mouz_school.gd`, enfant de chaque Mouz) envoie les enfants et les ados de la famille jouée à l'école, sur le modèle du travail.

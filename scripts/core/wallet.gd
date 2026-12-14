@@ -1,6 +1,7 @@
 extends Node
 ## Autoload « Wallet » : l'argent du foyer (en Mz).
-## Toute dépense ou recette passe par ici et émet EventBus.money_changed.
+## Toute dépense ou recette passe par ici et émet EventBus.money_changed, puis EventBus.money_moved
+## avec son poste (salaires, factures, maison…) pour les comptes de la famille (voir Accounts).
 
 const SETTINGS_PATH := "res://data/settings/economy_settings.tres"
 
@@ -19,25 +20,25 @@ func can_afford(amount: int) -> bool:
 
 
 ## Paie `amount`. Renvoie false (sans rien payer) si l'argent manque.
-func pay(amount: int) -> bool:
+func pay(amount: int, category: StringName = &"divers") -> bool:
 	if amount > funds:
 		return false
-	_change(-amount)
+	_change(-amount, category)
 	return true
 
 
-func receive(amount: int) -> void:
-	_change(amount)
+func receive(amount: int, category: StringName = &"divers") -> void:
+	_change(amount, category)
 
 
 ## Ajoute ou retire un montant sans condition (annulation d'une action de l'éditeur).
-func adjust(delta: int) -> void:
-	_change(delta)
+func adjust(delta: int, category: StringName = &"maison") -> void:
+	_change(delta, category)
 
 
-## Remplace le solde (chargement d'une sauvegarde).
+## Remplace le solde (chargement d'une sauvegarde) : n'apparaît pas dans les comptes.
 func set_funds(value: int) -> void:
-	_change(value - funds)
+	_change(value - funds, &"")
 
 
 ## Note le prix payé et le jour d'achat d'un élément posé.
@@ -55,8 +56,10 @@ func resale_value(item: Purchase) -> int:
 	return roundi(item.price * ratio)
 
 
-func _change(delta: int) -> void:
+func _change(delta: int, category: StringName) -> void:
 	if delta == 0:
 		return
 	funds += delta
 	EventBus.money_changed.emit(funds, delta)
+	if category != &"":
+		EventBus.money_moved.emit(delta, category)

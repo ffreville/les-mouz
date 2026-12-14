@@ -86,7 +86,7 @@ func achieve(id: StringName, silent := false) -> void:
 		return
 	done[String(id)] = GameClock.get_day()
 	if not silent:
-		Wallet.receive(int(spec[3]))
+		Wallet.receive(int(spec[3]), &"primes")
 		Sfx.play(&"promotion")
 		EventBus.notice.emit("Objectif atteint : %s (+%s)" % [spec[1], Palette.format_mz(int(spec[3]))])
 	achieved.emit(id)

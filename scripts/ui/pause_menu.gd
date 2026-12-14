@@ -28,6 +28,9 @@ var _save_as := VBoxContainer.new()
 var _goals := VBoxContainer.new()
 var _goals_list := VBoxContainer.new()
 var _goals_button: Button
+## Page des comptes de la famille (voir Accounts).
+var _accounts := VBoxContainer.new()
+var _accounts_list := VBoxContainer.new()
 var _name_field := LineEdit.new()
 var _load_panel := LoadPanel.new()
 var _speed_before := 1
@@ -65,9 +68,11 @@ func _ready() -> void:
 	column.add_child(_buttons)
 	column.add_child(_save_as)
 	column.add_child(_goals)
+	column.add_child(_accounts)
 	_build_buttons()
 	_build_save_as()
 	_build_goals()
+	_build_accounts()
 
 
 # Changer de partie depuis le menu remplace la scène : le menu n'est alors plus ouvert.
@@ -90,6 +95,7 @@ func _build_buttons() -> void:
 		(_buttons as VBoxContainer).alignment = BoxContainer.ALIGNMENT_CENTER
 	_add(_buttons, "Reprendre", &"PrimaryButton", close, "continuer", "Échap")
 	_goals_button = _add(_buttons, "Objectifs", &"SecondaryButton", _show_goals, "valider")
+	_add(_buttons, "Comptes de la famille", &"SecondaryButton", _show_accounts, "mz")
 	_add(_buttons, "Sauvegarder", &"SecondaryButton", _on_save_pressed, "sauvegarder", "Ctrl S")
 	_add(_buttons, "Sauvegarder sous…", &"SecondaryButton", _show_save_as, "sauvegarder")
 	_add(_buttons, "Charger une partie…", &"SecondaryButton", _show_load, "charger")
@@ -237,6 +243,7 @@ func _show_buttons() -> void:
 	_buttons.visible = true
 	_save_as.visible = false
 	_goals.visible = false
+	_accounts.visible = false
 	if world != null and _goals_button != null:
 		_goals_button.text = "Objectifs (%d / %d)" % [world.goals.count_done(), Goals.LIST.size()]
 	_load_panel.visible = false
@@ -318,6 +325,125 @@ func _goal_row(entry: Dictionary) -> Control:
 	if reached:
 		title.add_theme_color_override("font_color", Palette.GAIN)
 	return row
+
+
+## Ouvre le menu directement sur les comptes (clic sur l'argent dans la barre du haut).
+func open_accounts() -> void:
+	open()
+	_show_accounts()
+
+
+## La page des comptes : bilan des 7 derniers jours, par poste, puis jour par jour.
+func _build_accounts() -> void:
+	_accounts.visible = false
+	_accounts.add_theme_constant_override("separation", 10)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(CARD_WIDTH - 48, 230 if Device.mobile else 400)
+	var margin := MarginContainer.new()
+	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	margin.add_theme_constant_override("margin_right", 14)
+	_accounts_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_accounts_list.add_theme_constant_override("separation", 6)
+	margin.add_child(_accounts_list)
+	scroll.add_child(margin)
+	_accounts.add_child(scroll)
+	var back := Button.new()
+	back.text = "Retour"
+	back.theme_type_variation = &"SecondaryButton"
+	back.focus_mode = Control.FOCUS_NONE
+	back.custom_minimum_size.y = 40
+	back.pressed.connect(_show_buttons)
+	_accounts.add_child(back)
+
+
+func _show_accounts() -> void:
+	if world == null:
+		return
+	_buttons.visible = false
+	_goals.visible = false
+	_accounts.visible = true
+	for child in _accounts_list.get_children():
+		child.queue_free()
+	var accounts := world.accounts
+	var total := accounts.summary()
+	_accounts_list.add_child(_section("%d derniers jours" % Accounts.SUMMARY_DAYS))
+	_accounts_list.add_child(_money_row(null, "Entrées", total[0], false))
+	_accounts_list.add_child(_money_row(null, "Sorties", -total[1], false))
+	_accounts_list.add_child(_money_row(load("res://assets/icons/ink/mz.svg"), "Bilan", total[0] - total[1], true))
+	var categories := accounts.by_category()
+	if categories.is_empty():
+		var empty := Label.new()
+		empty.text = "Aucune dépense ni recette pour l'instant."
+		empty.theme_type_variation = &"MutedLabel"
+		_accounts_list.add_child(empty)
+		return
+	_accounts_list.add_child(_section("Par poste"))
+	var biggest := 1
+	for entry in categories:
+		biggest = maxi(biggest, absi(entry[1] - entry[2]))
+	for entry in categories:
+		var row := _money_row(Accounts.category_icon(entry[0]), Accounts.category_name(entry[0]), entry[1] - entry[2], false)
+		if entry[1] > 0 and entry[2] > 0:
+			row.tooltip_text = "+%s / −%s" % [Palette.format_mz(entry[1]), Palette.format_mz(entry[2])]
+		_accounts_list.add_child(row)
+		_accounts_list.add_child(_bar(float(absi(entry[1] - entry[2])) / biggest, entry[1] >= entry[2]))
+	_accounts_list.add_child(_section("Jour par jour"))
+	var today := GameClock.get_day()
+	for day in range(today, maxi(today - Accounts.SUMMARY_DAYS, 0), -1):
+		var totals := accounts.day_totals(day)
+		var label := "Aujourd'hui" if day == today else "%s %d" % [JobBoard.SHORT_DAYS[JobBoard.weekday(day)], day]
+		var row := _money_row(null, label, totals[0] - totals[1], false)
+		var detail := Label.new()
+		detail.text = "+%s · −%s" % [Palette.format_mz(totals[0]), Palette.format_mz(totals[1])]
+		detail.theme_type_variation = &"MutedLabel"
+		row.add_child(detail)
+		row.move_child(detail, row.get_child_count() - 2)
+		_accounts_list.add_child(row)
+
+
+func _section(text: String) -> Label:
+	var section := Label.new()
+	section.text = text.to_upper()
+	section.theme_type_variation = &"SectionTitle"
+	return section
+
+
+## Une ligne « icône · nom · montant » (vert si positif, rouge si négatif).
+func _money_row(icon_texture: Texture2D, text: String, amount: int, strong: bool) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	if icon_texture != null:
+		var icon := TextureRect.new()
+		icon.texture = icon_texture
+		icon.custom_minimum_size = Vector2(20, 20)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icon.modulate = Color(Palette.ENCRE, 0.75)
+		row.add_child(icon)
+	var name := Label.new()
+	name.text = text
+	name.theme_type_variation = &"StrongLabel" if strong else &"Label"
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(name)
+	var value := Label.new()
+	value.text = ("+" if amount > 0 else ("−" if amount < 0 else "")) + Palette.format_mz(absi(amount))
+	value.theme_type_variation = &"StrongLabel"
+	value.add_theme_color_override("font_color", Palette.GAIN if amount > 0 else (Palette.CRITIQUE if amount < 0 else Palette.ENCRE_DOUCE))
+	row.add_child(value)
+	return row
+
+
+func _bar(ratio: float, gain: bool) -> Control:
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size.y = 6
+	bar.max_value = 1.0
+	bar.value = clampf(ratio, 0.02, 1.0)
+	bar.add_theme_stylebox_override("background", HudTheme.box(Palette.PISTE, 3))
+	bar.add_theme_stylebox_override("fill", HudTheme.box(Palette.GAIN if gain else Palette.CRITIQUE, 3))
+	return bar
 
 
 func _show_save_as() -> void:

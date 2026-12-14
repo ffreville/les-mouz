@@ -366,7 +366,7 @@ func _burglar_arrived() -> void:
 		alarm_until = GameClock.total_minutes + ALARM_MINUTES
 		_redraw_signals()
 		Sfx.play(&"alerte")
-		Wallet.receive(POLICE_REWARD)
+		Wallet.receive(POLICE_REWARD, &"primes")
 		EventBus.notice.emit("L'alarme sonne : le cambrioleur s'enfuit les mains vides ! La police l'arrête et vous verse %s." \
 				% Palette.format_mz(POLICE_REWARD))
 		_leave()

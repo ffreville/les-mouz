@@ -183,7 +183,7 @@ func _run(action: QueuedAction) -> void:
 		return
 	# Les courses se paient au moment de s'y mettre.
 	if action.definition.cost > 0 and not _character.world.outings.use_pantry(action.definition) \
-			and not Wallet.pay(action.definition.cost):
+			and not Wallet.pay(action.definition.cost, &"courses"):
 		EventBus.notice.emit("%s : pas assez d'argent pour %s." % [_character.get_display_name(), action.definition.display_name.to_lower()])
 		cancel(action)
 		return
@@ -277,7 +277,7 @@ func _pay_earning(action: QueuedAction) -> void:
 	var amount := roundi(definition.earning_for(_character.skills.level(definition.skill)) * ratio)
 	if amount <= 0:
 		return
-	Wallet.receive(amount)
+	Wallet.receive(amount, &"travaux")
 	EventBus.home_income.emit(_character, amount)
 	var text := definition.earning_text % _character.get_display_name() if definition.earning_text != "" \
 			else _character.get_display_name()

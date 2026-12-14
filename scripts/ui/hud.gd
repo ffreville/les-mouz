@@ -60,6 +60,7 @@ func _ready() -> void:
 	var funds := root.get_node("TopBar/Row/FundsDisplay")
 	funds.get_parent().add_child(bills_button)
 	funds.get_parent().move_child(bills_button, funds.get_index())
+	funds.pressed.connect(func() -> void: pause_menu.open_accounts())
 	EventBus.bill_received.connect(func(_amount: int) -> void: Sfx.play(&"alerte", -4.0))
 	# Petites annonces, par-dessus tout le reste de l'interface.
 	var job_board := JobBoardPanel.new()
