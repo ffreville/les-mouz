@@ -572,6 +572,32 @@ L'icône de l'appli web vient aussi de ce brief (`assets/app/`). Le stock, les p
 - Sur l'écran du quartier, elle rattrape les jours manquants, 14 au plus.
 - Les anciennes parties classent leurs familles toutes seules : celles qu'on a déjà jouées sont des familles jouées, les autres des habitants.
 
+## L'école
+
+`MouzSchool` (`scripts/characters/mouz_school.gd`, enfant de chaque Mouz) envoie les enfants et les ados de la famille jouée à l'école, sur le modèle du travail.
+- **Horaires** : du lundi au vendredi, de 8 h à 15 h pour l'école, de 8 h à 16 h pour le collège. Le Mouz part par la rue (le car scolaire) et revient à la fin des cours. Un ado qui a un métier ne part travailler qu'en dehors des cours.
+- **Note du jour, sur 20** :
+  - base 11 ;
+  - selon l'humeur au départ : +3, +1 ou −2 ;
+  - −2 s'il part épuisé ;
+  - devoirs de la veille : +4 s'ils sont faits, +5,5 au bureau d'écolier, −3 s'ils ne sont pas faits.
+
+  La moyenne se rapproche de chaque note d'un quart de l'écart. Elle s'affiche sous le nom : « École · 8 h – 15 h · 13,5 / 20 ».
+- **Devoirs** : l'action « Faire ses devoirs » (1 h, fait progresser la Culture) se fait au bureau, à la table ou au **bureau d'écolier** (280 Mz, catégorie Chambre). Le Mouz ne la choisit pas tout seul.
+- **Bulletin du vendredi** : la prime des grands-parents dépend de la moyenne.
+
+  | Moyenne | Appréciation | Prime |
+  |---|---|---|
+  | 16 et plus | Félicitations | 300 Mz |
+  | 14 et plus | Compliments | 150 Mz |
+  | 12 et plus | Encouragements | 50 Mz |
+  | 10 et plus | Passable | aucune |
+  | moins de 10 | Avertissement | aucune |
+
+  Un bulletin avec félicitations débloque l'objectif « Bon élève ».
+
+Le bureau d'écolier emprunte les vues du bureau tant que les siennes ne sont pas dessinées (`stand_in` dans `SmartObjectDefinition`). Le brief n° 13 demande ses dessins à Claude Design (`docs/brief-claude-design-13.md`).
+
 ## Premier tutoriel
 
 `Tutorial` (`scripts/ui/tutorial.gd`, dans le HUD) guide la première partie en 9 étapes. Une bulle s'affiche en haut de l'écran, et un cadre qui pulse entoure la partie de l'écran dont elle parle.
@@ -590,16 +616,16 @@ Les sons sont synthétisés par `tools/generer_sons.py` : `pluie`, `tonnerre`, `
 
 ## Objectifs et succès
 
-`Goals` (`scripts/core/goals.gd`, enfant du monde) propose 21 objectifs à la famille jouée.
+`Goals` (`scripts/core/goals.gd`, enfant du monde) propose 22 objectifs à la famille jouée.
 - **Réussite** : chacun rapporte une prime, l'annonce par un message (« Objectif atteint : Promu ! (+300 Mz) ») et reste acquis.
-- **Où les voir** : la page « Objectifs (n / 21) » du menu du jeu les range par thème. Ceux qui sont atteints sont en vert, avec leur jour ; les autres montrent leur prime.
+- **Où les voir** : la page « Objectifs (n / 22) » du menu du jeu les range par thème. Ceux qui sont atteints sont en vert, avec leur jour ; les autres montrent leur prime.
 
 | Thème | Objectifs (prime) |
 |---|---|
 | Argent | 30 000 Mz (300), 60 000 Mz (800), 100 000 Mz (2 000) |
 | Boutique | L'ouvrir (200), un premier client (150), réputation 60 (600), vendre au marché (200) |
 | Maison | Un étage (500), une piscine (400), une maison qui vaut 40 000 Mz (1 000) |
-| Talents | Une compétence au niveau 5 (300), au niveau 10 (1 500), une promotion (300) |
+| Talents | Une compétence au niveau 5 (300), au niveau 10 (1 500), une promotion (300), un bulletin avec félicitations (400) |
 | Amis | Un ami dans le quartier (200), cinq amis (800) |
 | Vie | Récolter le potager (150), faire les courses (100), garde-manger plein (200), éteindre un feu soi-même (300), faire fuir un cambrioleur avec l'alarme (300), un bonhomme de neige (150) |
 

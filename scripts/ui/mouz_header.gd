@@ -8,6 +8,8 @@ var _mood := Label.new()
 var _job_label := Label.new()
 var _needs: NeedsComponent
 var _job: MouzJob
+var _school: MouzSchool
+var _character: Character
 
 
 func _ready() -> void:
@@ -40,6 +42,11 @@ func set_character(character: Character) -> void:
 		_job.changed.disconnect(_on_job_changed)
 	_job = character.job
 	_job.changed.connect(_on_job_changed)
+	if _school != null:
+		_school.changed.disconnect(_on_job_changed)
+	_school = character.school
+	_school.changed.connect(_on_job_changed)
+	_character = character
 	_on_job_changed()
 	_needs.mood_changed.connect(_on_mood_changed)
 	_portrait.appearance = character.profile.appearance
@@ -53,4 +60,4 @@ func _on_mood_changed(mood: float) -> void:
 
 
 func _on_job_changed() -> void:
-	_job_label.text = _job.status_text()
+	_job_label.text = _character.occupation_text() if _character != null else _job.status_text()

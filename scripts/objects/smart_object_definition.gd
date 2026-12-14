@@ -35,6 +35,9 @@ extends Resource
 @export var built: bool = false
 ## Plongeoir : la rangée de devant (côté face avant) avance au-dessus de l'eau de la piscine.
 @export var over_water: bool = false
+## Objet dont on emprunte les vues et la vignette tant que les siennes ne sont pas dessinées
+## (le bureau d'écolier prend celles du bureau en attendant Claude Design).
+@export var stand_in: StringName = &""
 
 
 ## Les cases de l'emprise qui avancent au-dessus de l'eau (rangée de devant), pour un objet `over_water`.
@@ -123,12 +126,22 @@ func get_catalog_sprite(collection: StringName) -> Texture2D:
 	var thumbnail := THUMBNAIL_PATH % [id, collection]
 	if ResourceLoader.exists(thumbnail):
 		return load(thumbnail)
+	var borrowed := THUMBNAIL_PATH % [stand_in, collection]
+	if stand_in != &"" and not _find_view(collection, &"bas", false, true) and ResourceLoader.exists(borrowed):
+		return load(borrowed)
 	var view := get_view(collection, 2)
 	return view[0] if not view.is_empty() else get_sprite(collection)
 
 
-func _find_view(collection: StringName, view: StringName, active: bool) -> Texture2D:
-	var path := VIEW_PATH % [id, collection, view, "_actif" if active else ""]
+func _find_view(collection: StringName, view: StringName, active: bool, own_only := false) -> Texture2D:
+	var texture := _load_view(id, collection, view, active)
+	if texture == null and stand_in != &"" and not own_only and _load_view(id, collection, &"bas", false) == null:
+		texture = _load_view(stand_in, collection, view, active)
+	return texture
+
+
+func _load_view(object_id: StringName, collection: StringName, view: StringName, active: bool) -> Texture2D:
+	var path := VIEW_PATH % [object_id, collection, view, "_actif" if active else ""]
 	if not _view_cache.has(path):
 		_view_cache[path] = load(path) if ResourceLoader.exists(path) else null
 	return _view_cache[path]

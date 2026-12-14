@@ -20,6 +20,8 @@ const NAME_TAG_GAP := 6.0
 var _walk_time := 0.0
 ## Métier et journées de travail.
 var job := MouzJob.new()
+## L'école (enfants et ados).
+var school := MouzSchool.new()
 ## Compétences (cuisine, informatique…).
 var skills := MouzSkills.new()
 ## Nage dans la piscine (voir Swimmer).
@@ -88,6 +90,8 @@ func setup(p_world: World, p_profile: CharacterProfile, cell: Vector2i) -> void:
 	brain.setup(self, profile.autonomy_enabled)
 	add_child(job)
 	job.setup(self)
+	add_child(school)
+	school.setup(self)
 	add_child(skills)
 	skills.setup(self)
 	add_child(swimmer)
@@ -153,14 +157,26 @@ func is_visitor() -> bool:
 	return home_plot != ""
 
 
-## Au travail : hors du terrain, ni cliquable ni disponible.
+## Au travail ou à l'école : hors du terrain, ni cliquable ni disponible.
 func is_away() -> bool:
-	return job.away
+	return job.away or school.away
 
 
-## Au travail ou en route : on ne lui donne plus d'ordres.
+## Au travail, à l'école ou en route : on ne lui donne plus d'ordres.
 func is_busy_with_job() -> bool:
-	return job.away or job.is_leaving()
+	return job.away or job.is_leaving() or school.is_busy()
+
+
+## Ce qui l'occupe dehors (« au travail jusqu'à 18 h », « à l'école jusqu'à 15 h »…).
+func busy_text() -> String:
+	return school.status_text() if school.is_busy() else job.status_text()
+
+
+## La ligne sous son nom : son école s'il en a une (et pas de métier), sinon son métier.
+func occupation_text() -> String:
+	if school.enrolled() and (job.definition == null or school.is_busy()):
+		return school.status_text()
+	return job.status_text()
 
 
 func is_seated() -> bool:

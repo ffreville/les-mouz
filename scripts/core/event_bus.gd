@@ -118,6 +118,10 @@ signal home_income(character: Node, amount: int)
 signal skill_level_up(character: Node, skill: StringName, level: int)
 ## Un Mouz change de grade dans son métier (`up` : promotion, sinon rétrogradation).
 @warning_ignore("unused_signal")
+## Un enfant ou un ado a fini ses devoirs (voir MouzSchool).
+signal homework_done(character: Node)
+## Le bulletin du vendredi : moyenne sur 20 et appréciation (« Félicitations »…).
+signal report_card(character: Node, average: float, mention: String)
 signal grade_changed(character: Node, grade: int, up: bool)
 
 

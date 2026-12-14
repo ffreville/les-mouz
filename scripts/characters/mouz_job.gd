@@ -122,6 +122,9 @@ func _on_minute_changed(day: int, hour: int, minute: int) -> void:
 		return
 	if _leaving != null or worked_day == day or not definition.works_on(JobBoard.weekday(day)):
 		return
+	# Un ado en cours (ou en route) ira travailler plus tard.
+	if _character.school.is_busy():
+		return
 	if now >= start and now <= end - MIN_SHIFT_MINUTES:
 		worked_day = day
 		_leave()

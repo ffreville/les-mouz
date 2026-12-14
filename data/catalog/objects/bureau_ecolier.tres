@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SmartObjectDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/objects/smart_object_definition.gd" id="1_object"]
+[ext_resource type="Script" path="res://scripts/objects/action_definition.gd" id="2_action"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bureau_nature.svg" id="3_nature"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bureau_retro.svg" id="4_retro"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bureau_moderne.svg" id="5_moderne"]
+[ext_resource type="Resource" path="res://data/actions/faire_devoirs.tres" id="6_devoirs"]
+[ext_resource type="Resource" path="res://data/actions/lire.tres" id="7_lire"]
+
+[resource]
+script = ExtResource("1_object")
+id = &"bureau_ecolier"
+display_name = "Bureau d'écolier"
+sprites = Dictionary[StringName, Texture2D]({&"nature": ExtResource("3_nature"), &"retro": ExtResource("4_retro"), &"moderne": ExtResource("5_moderne")})
+active_sprites = Dictionary[StringName, Texture2D]({})
+size = Vector2i(2, 1)
+blocks_movement = true
+actions = Array[ExtResource("2_action")]([ExtResource("6_devoirs"), ExtResource("7_lire")])
+capacity = 1
+price = 280
+category = &"chambre"
+stand_in = &"bureau"

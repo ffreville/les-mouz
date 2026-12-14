@@ -28,6 +28,7 @@ const LIST := [
 	[&"talent", "Un vrai talent", "Monter une compétence au niveau 5.", 300, "lire", "Talents"],
 	[&"maitre", "Maître", "Monter une compétence au niveau 10.", 1500, "lire", "Talents"],
 	[&"promotion", "Promu !", "Obtenir une promotion au travail.", 300, "valider", "Talents"],
+	[&"bon_eleve", "Bon élève", "Rapporter un bulletin avec félicitations (16 / 20).", 400, "lire", "Talents"],
 	[&"ami", "Un ami dans le quartier", "Devenir ami (relation de 50) avec un voisin.", 200, "relation", "Amis"],
 	[&"cinq_amis", "Populaire", "Avoir 5 amis dans le quartier.", 800, "social", "Amis"],
 	[&"recolte", "Premières récoltes", "Récolter le potager.", 150, "recolter", "Vie"],
@@ -52,6 +53,7 @@ func setup(p_world: World, first_check_silent: bool) -> void:
 	GameClock.minute_changed.connect(_on_minute_changed)
 	EventBus.action_finished.connect(_on_action_finished)
 	EventBus.grade_changed.connect(_on_grade_changed)
+	EventBus.report_card.connect(_on_report_card)
 	_check_states.call_deferred()
 
 
@@ -181,6 +183,11 @@ func _on_action_finished(character: Node, action: RefCounted) -> void:
 			if queued.target_object != null and is_instance_valid(queued.target_object) \
 					and queued.target_object.placed.growth >= 100.0:
 				achieve(&"bonhomme")
+
+
+func _on_report_card(_character: Node, _average: float, mention: String) -> void:
+	if mention == MouzSchool.REWARDS[0][1]:
+		achieve(&"bon_eleve")
 
 
 func _on_grade_changed(character: Node, _grade: int, up: bool) -> void:

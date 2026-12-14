@@ -43,7 +43,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if selected == null:
 		return
 	if selected.is_busy_with_job():
-		EventBus.notice.emit("%s : %s" % [selected.get_display_name(), selected.job.status_text().to_lower()])
+		EventBus.notice.emit("%s : %s" % [selected.get_display_name(), selected.busy_text().to_lower()])
 		return
 
 	var cell := world.navigation.world_to_cell(position_in_world, world.view_level)
@@ -62,6 +62,10 @@ func _open_object_menu(actor: Character, smart_object: SmartObject, screen_posit
 	var options: Array = []
 	for action in smart_object.get_actions():
 		var problem := smart_object.action_problem(action, world)
+		if action.id == MouzSchool.HOMEWORK_ACTION and problem == "":
+			problem = actor.school.homework_problem()
+			if problem == "pas d'école":
+				continue
 		# Allumer / Éteindre : on ne montre que celui qui a un sens.
 		if action.switch != ActionDefinition.Switch.NONE and problem != "":
 			continue
@@ -118,7 +122,7 @@ func _open_object_menu(actor: Character, smart_object: SmartObject, screen_posit
 ## Le téléphone du Mouz : petites annonces, et démission s'il a un métier.
 func _open_phone_menu(actor: Character, screen_position: Vector2) -> void:
 	if actor.is_busy_with_job():
-		EventBus.notice.emit("%s : %s" % [actor.get_display_name(), actor.job.status_text().to_lower()])
+		EventBus.notice.emit("%s : %s" % [actor.get_display_name(), actor.busy_text().to_lower()])
 		return
 	var options: Array = [{
 		"label": "Petites annonces (téléphone)",
