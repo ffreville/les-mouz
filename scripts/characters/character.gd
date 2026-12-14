@@ -16,6 +16,10 @@ const STEP_TIME := 0.18
 const HEIGHTS := {&"enfant": 32.0, &"ado": 42.0, &"adulte": 48.0, &"aine": 46.0}
 ## Écart entre le haut de la tête et l'étiquette de nom.
 const NAME_TAG_GAP := 6.0
+## Évanoui : le corps couché par terre (pose « allonge » tournée d'un quart de tour).
+const FAINT_ROTATION := -90.0
+const FAINT_PIVOT := Vector2(16, 20)
+const FAINT_OFFSET := Vector2(0, -6)
 
 var _walk_time := 0.0
 ## Métier et journées de travail.
@@ -46,6 +50,15 @@ var level := 0
 var home_plot := ""
 ## Nom de famille d'un visiteur.
 var family_name := ""
+## Évanoui (énergie à zéro, voir Mortality) : allongé par terre, il ne fait plus rien.
+var fainted := false:
+	set(value):
+		fainted = value
+		body.lying_rotation = FAINT_ROTATION if value else 0.0
+		body.lying_pivot = FAINT_PIVOT if value else Vector2(16, 8)
+		body.position = FAINT_OFFSET if value else Vector2.ZERO
+		bubble.visible = not value
+		queue_redraw()
 
 ## Vrai quand le joueur contrôle ce personnage.
 var is_selected: bool = false:
@@ -164,11 +177,13 @@ func is_away() -> bool:
 
 ## Au travail, à l'école ou en route : on ne lui donne plus d'ordres.
 func is_busy_with_job() -> bool:
-	return job.away or job.is_leaving() or school.is_busy()
+	return fainted or job.away or job.is_leaving() or school.is_busy()
 
 
 ## Ce qui l'occupe dehors (« au travail jusqu'à 18 h », « à l'école jusqu'à 15 h »…).
 func busy_text() -> String:
+	if fainted:
+		return "évanoui" if profile.appearance == null or profile.appearance.sex != &"femme" else "évanouie"
 	return school.status_text() if school.is_busy() else job.status_text()
 
 
@@ -257,6 +272,9 @@ func _process(delta: float) -> void:
 
 ## Choisit la vue selon la direction de marche (4 directions) et le pas en cours.
 func _update_body() -> void:
+	if fainted:
+		body.show_pose(&"bas", "allonge")
+		return
 	if is_seated():
 		body.show_pose(StringName(_seat.get("direction", "bas")), _seat["pose"])
 		return
@@ -298,7 +316,7 @@ func _update_body_on_stairs(state: Dictionary) -> void:
 
 ## Ellipse de sélection en tirets, posée au sol sous les pieds.
 func _draw() -> void:
-	if not is_selected or is_seated() or _stairs != null or swimmer.active:
+	if not is_selected or is_seated() or _stairs != null or swimmer.active or fainted:
 		return
 	var accent := Palette.ACCENT
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, SELECTION_RADII.y / SELECTION_RADII.x))

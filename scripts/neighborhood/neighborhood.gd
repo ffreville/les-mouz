@@ -163,14 +163,7 @@ static func move(data: Dictionary, from_id: String, to_id: String, day: int) -> 
 		entry.erase("position")
 	household.erase("camera")
 	to["household"] = household
-	from["household"] = {}
-	# L'ancienne maison est à vendre ; une maison bâtie sur un terrain libre prend un nom.
-	var lot := LotSerializer.from_data(from["lot"])
-	from["price"] = price_of(lot)
-	if from["house_name"] == "" and (not lot.walls.is_empty() or not lot.objects.is_empty()):
-		from["house_name"] = "La maison des %s" % Family.from_dict(household["family"]).family_name
-	elif lot.walls.is_empty() and lot.objects.is_empty():
-		from["house_name"] = ""
+	vacate(data, from_id, Family.from_dict(household["family"]).family_name)
 	# Les relations avec les voisins suivent la famille (elles sont rangées par emplacement).
 	var relations: Dictionary = data.get("relationships", {})
 	for key in relations.keys():
@@ -186,6 +179,21 @@ static func move(data: Dictionary, from_id: String, to_id: String, day: int) -> 
 			parts.sort()
 			relations["|".join(parts)] = value
 	return true
+
+
+## Plus personne n'habite l'emplacement : la maison est à vendre ; une maison bâtie sur un terrain
+## libre prend le nom de la famille partie.
+static func vacate(data: Dictionary, plot_id: String, family_name: String) -> void:
+	var from := plot(data, plot_id)
+	if from.is_empty():
+		return
+	from["household"] = {}
+	var lot := LotSerializer.from_data(from["lot"])
+	from["price"] = price_of(lot)
+	if from["house_name"] == "" and (not lot.walls.is_empty() or not lot.objects.is_empty()):
+		from["house_name"] = "La maison des %s" % family_name
+	elif lot.walls.is_empty() and lot.objects.is_empty():
+		from["house_name"] = ""
 
 
 ## Ce qu'ont coûté les murs, sols, ouvertures et objets d'un terrain.

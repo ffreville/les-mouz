@@ -31,6 +31,10 @@ var _goals_button: Button
 ## Page des comptes de la famille (voir Accounts).
 var _accounts := VBoxContainer.new()
 var _accounts_list := VBoxContainer.new()
+## Page de fin : le dernier Mouz de la famille est mort (voir Mortality).
+var _ended := VBoxContainer.new()
+var _ended_text := Label.new()
+var _death_button: Button
 var _name_field := LineEdit.new()
 var _load_panel := LoadPanel.new()
 var _speed_before := 1
@@ -69,10 +73,12 @@ func _ready() -> void:
 	column.add_child(_save_as)
 	column.add_child(_goals)
 	column.add_child(_accounts)
+	column.add_child(_ended)
 	_build_buttons()
 	_build_save_as()
 	_build_goals()
 	_build_accounts()
+	_build_ended()
 
 
 # Changer de partie depuis le menu remplace la scène : le menu n'est alors plus ouvert.
@@ -109,12 +115,45 @@ func _build_buttons() -> void:
 	_add(_buttons, "Revoir le tutoriel", &"QuietButton", func() -> void:
 		close()
 		tutorial_requested.emit(), "lire")
+	_death_button = _add(_buttons, "", &"QuietButton", func() -> void:
+		Mortality.enabled = not Mortality.enabled
+		_refresh_death_button(), "alerte")
+	_refresh_death_button()
 	_add(_buttons, "Menu principal", &"QuietButton", _on_title_pressed, "menu")
 	if Device.can_go_fullscreen():
 		_add(_buttons, "Plein écran", &"QuietButton", Device.toggle_fullscreen, "plein_ecran")
 	# Dans un navigateur, « Quitter » ne ferme rien : on ferme l'onglet.
 	if not OS.has_feature("web"):
 		_add(_buttons, "Quitter le jeu", &"QuietButton", _on_quit_pressed, "quitter")
+
+
+func _refresh_death_button() -> void:
+	_death_button.text = "Mort des Mouz : %s" % ("oui" if Mortality.enabled else "non")
+	_death_button.tooltip_text = "Un Mouz qui reste un jour entier sans manger meurt de faim." if Mortality.enabled \
+			else "Les Mouz ne meurent pas : ils s'évanouissent seulement d'épuisement."
+
+
+func _build_ended() -> void:
+	_ended.visible = false
+	_ended.add_theme_constant_override("separation", 14)
+	_ended_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_ended_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ended_text.custom_minimum_size.x = CARD_WIDTH - 48
+	_ended.add_child(_ended_text)
+	_add(_ended, "Retour au quartier", &"PrimaryButton", func() -> void:
+		_resume_time()
+		SaveManager.end_family(world), "emmenager")
+
+
+## Le dernier Mouz est mort : la partie de cette famille s'arrête là.
+func show_family_ended() -> void:
+	open()
+	_title.text = world.family.display_name() if world != null else "La famille"
+	_subtitle.text = "Jour %d" % GameClock.get_day()
+	_ended_text.text = "Il ne reste plus personne dans la famille. La maison est remise en vente, " \
+			+ "avec ses meubles et la pierre tombale du jardin.\nUne autre famille peut y emménager."
+	_buttons.visible = false
+	_ended.visible = true
 
 
 func _on_save_pressed() -> void:
@@ -244,6 +283,7 @@ func _show_buttons() -> void:
 	_save_as.visible = false
 	_goals.visible = false
 	_accounts.visible = false
+	_ended.visible = false
 	if world != null and _goals_button != null:
 		_goals_button.text = "Objectifs (%d / %d)" % [world.goals.count_done(), Goals.LIST.size()]
 	_load_panel.visible = false
@@ -505,7 +545,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_cancel"):
 		if visible:
-			if _card.visible and _buttons.visible:
+			if _ended.visible:
+				pass
+			elif _card.visible and _buttons.visible:
 				close()
 			else:
 				_show_buttons()

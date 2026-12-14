@@ -20,6 +20,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if _world == null or key == null or not key.pressed or key.echo or key.keycode != KEY_TAB:
 		return
 	var characters := _world.characters
+	if characters.is_empty():
+		return
 	var index := characters.find(_world.selection.selected)
 	_world.selection.select(characters[(index + 1) % characters.size()])
 	get_viewport().set_input_as_handled()
@@ -68,9 +70,20 @@ func _build(world: World) -> void:
 		button.pressed.connect(world.selection.select.bind(character))
 		add_child(button)
 		_portraits[character] = portrait
+	EventBus.character_died.connect(_on_character_died)
 	EventBus.view_level_changed.connect(func(_level: int) -> void: _refresh_badges())
 	EventBus.character_level_changed.connect(func(_character: Node, _level: int) -> void: _refresh_badges())
 	_refresh_badges()
+
+
+## Un Mouz est mort : son portrait s'en va.
+func _on_character_died(character: Node, _cause: StringName) -> void:
+	if not _portraits.has(character):
+		return
+	var button: Node = _portraits[character].get_parent().get_parent()
+	_portraits.erase(character)
+	_badges.erase(character)
+	button.queue_free()
 
 
 ## Pastille « RDC », « 1er », « 2e » à −6, −6 du coin du portrait, liseré papier.

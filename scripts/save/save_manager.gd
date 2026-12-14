@@ -161,6 +161,16 @@ func leave_to_neighborhood(world: World) -> void:
 	go_to_neighborhood()
 
 
+## Le dernier Mouz de la famille est mort : on enregistre la maison (avec sa tombe), elle est remise
+## en vente, puis on revient au quartier. Sans partie enregistrée (tests), on ne fait que revenir.
+func end_family(world: World) -> void:
+	if world != null and world.use_save and active_plot != "":
+		save_current(world)
+		Neighborhood.vacate(neighborhood, active_plot, world.family.family_name)
+		_write_data(current_slot, current_name, _game_data())
+	go_to_neighborhood()
+
+
 func go_to_neighborhood() -> void:
 	active_plot = ""
 	GameClock.set_speed(0)

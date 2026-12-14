@@ -72,6 +72,9 @@ func _ready() -> void:
 	root.add_child(tutorial)
 	tutorial.setup(self)
 	pause_menu.tutorial_requested.connect(tutorial.start)
+	EventBus.family_ended.connect(func() -> void:
+		tutorial.stop()
+		pause_menu.show_family_ended())
 	if Device.mobile:
 		MobileLayout.apply(self)
 		root.add_child(placement_bar)

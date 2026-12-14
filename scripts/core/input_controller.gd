@@ -91,6 +91,8 @@ func _open_object_menu(actor: Character, smart_object: SmartObject, screen_posit
 				actor.queue.enqueue(QueuedAction.use_object(action, smart_object)),
 		})
 	var title := smart_object.get_display_name()
+	if smart_object.placed.label != "":
+		title = smart_object.placed.label
 	if smart_object.definition.id == Shop.COUNTER:
 		title += " · ouverte" if world.shop.open else " · fermée"
 		options.append_array(world.shop.counter_options())

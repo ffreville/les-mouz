@@ -64,6 +64,8 @@ var outings := Outings.new()
 var goals := Goals.new()
 ## Comptes de la famille (entrées et sorties par poste).
 var accounts := Accounts.new()
+## Évanouissements et morts (besoins au plus bas).
+var mortality := Mortality.new()
 ## Ambiances sonores (pluie, café, marché, feu).
 var ambience := Ambience.new()
 ## Le temps dessiné : saison et neige au sol, pluie et neige qui tombent.
@@ -155,6 +157,8 @@ func _ready() -> void:
 	shop.setup(self)
 	add_child(accounts)
 	accounts.setup()
+	add_child(mortality)
+	mortality.setup(self)
 	add_child(ambience)
 	ambience.setup(self)
 	add_child(goals)

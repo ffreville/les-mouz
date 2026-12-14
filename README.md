@@ -700,6 +700,25 @@ Au bout de la rue, la **place des Tilleuls** a trois lieux publics, construits p
 
 Les rayons, les étals et les icônes (« Sortir », épicerie, parc, garde-manger) viennent du brief n° 11 de Claude Design. On fait les courses devant le rayon (côté face avant), et on vend derrière l'étal, sous son auvent (`SmartObject.SIDES`, comme le comptoir de la boutique).
 
+## Les besoins au plus bas
+
+`Mortality` (`scripts/core/mortality.gd`, enfant du monde) donne des conséquences aux besoins vides :
+
+- **Énergie à zéro** : le Mouz s'évanouit là où il est. Il lâche ce qu'il faisait et reste allongé par terre pendant 2 h, et on ne peut rien lui demander. Il se relève ensuite avec 25 d'énergie.
+- **Faim à zéro** : le Mouz meurt de faim.
+  - Un message prévient tout de suite, puis un autre au bout de 12 h (« très faible »).
+  - Au bout de 24 h sans manger, il meurt. Manger, même un en-cas, arrête le compte.
+  - Le compte s'arrête aussi au travail et à l'école, parce qu'on y mange.
+  - Sans frigo, ou avec l'électricité coupée par des factures impayées, il reste le café du quartier et les en-cas.
+- **Décès** : la famille est en deuil. Chaque membre perd du plaisir (−45) et du social (−20), plus ou moins selon leur relation.
+  - Une **pierre tombale** à son nom est posée dans le jardin : « Ici repose Louise, morte de faim le jour 12 ». Le titre de son menu est cette inscription.
+  - On peut s'y **recueillir** (30 min, plaisir +20, social +10).
+  - La tombe n'est pas au catalogue, mais elle se déplace.
+- **Fin de famille** : quand le dernier Mouz meurt, une page l'annonce. « Retour au quartier » remet la maison en vente, avec ses meubles et la tombe.
+- **Réglage** : « Mort des Mouz : oui / non » dans le menu du jeu (réglage `jeu/mort` de `user://reglages.cfg`, commun à toutes les parties). Sans la mort, la faim à zéro ne tue pas, mais on s'évanouit toujours.
+
+Le compte de faim et les évanouissements en cours sont sauvegardés. Les dessins de la tombe et les icônes sont demandés à Claude Design (`docs/brief-claude-design-14.md`) ; en attendant, ce sont des dessins provisoires.
+
 ## Les coups durs
 
 `Mishaps` (`scripts/core/mishaps.gd`, enfant du monde) fait arriver trois sortes de malheurs. Les objets qui en protègent sont dans la nouvelle catégorie **Sécurité** du catalogue.

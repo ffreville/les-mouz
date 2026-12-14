@@ -22,6 +22,8 @@ extends Purchase
 @export var fire: float = 0.0
 ## Flaque (voir Mishaps) : minute de jeu où elle est apparue.
 @export var since: float = 0.0
+## Inscription (pierre tombale : « Ici repose… »), affichée en titre de son menu.
+@export var label: String = ""
 
 
 func is_broken() -> bool:

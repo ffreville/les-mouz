@@ -126,6 +126,12 @@ func _show_step(index: int) -> void:
 	queue_redraw()
 
 
+## Cache le tutoriel sans le marquer fini (la famille s'est éteinte : il reprendra avec la suivante).
+func stop() -> void:
+	_step = -1
+	visible = false
+
+
 func _finish() -> void:
 	_step = -1
 	visible = false

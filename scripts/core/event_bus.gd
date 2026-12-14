@@ -135,3 +135,13 @@ signal bill_received(amount: int)
 ## L'électricité est coupée (`cut`) ou rétablie.
 @warning_ignore("unused_signal")
 signal power_cut_changed(cut: bool)
+
+## Un Mouz de la famille s'est évanoui (énergie à zéro), ou s'est relevé.
+@warning_ignore("unused_signal")
+signal character_fainted(character: Node, fainted: bool)
+## Un Mouz de la famille est mort (`cause` : &"faim"). Émis juste avant qu'il quitte le monde.
+@warning_ignore("unused_signal")
+signal character_died(character: Node, cause: StringName)
+## Le dernier Mouz de la famille est mort.
+@warning_ignore("unused_signal")
+signal family_ended()
