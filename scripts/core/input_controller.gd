@@ -156,6 +156,18 @@ func _open_phone_menu(actor: Character, screen_position: Vector2) -> void:
 			"icon": load("res://assets/icons/ink/discuter.svg"),
 			"callback": func() -> void: _open_invite_menu.call_deferred(actor, screen_position),
 		})
+	if actor.school.enrolled():
+		options.append({
+			"label": "%s · %s" % [actor.school.status_text(), actor.school.homework_text().to_lower()],
+			"icon": load("res://assets/icons/ink/ecole.svg"),
+			"disabled": true,
+		})
+		if actor.school.last_report != "":
+			options.append({
+				"label": "Dernier bulletin : %s" % actor.school.last_report.to_lower(),
+				"icon": load("res://assets/icons/ink/bulletin.svg"),
+				"disabled": true,
+			})
 	if actor.job.definition != null:
 		options.append({
 			"label": "Démissionner (%s)" % actor.job.definition.display_name,

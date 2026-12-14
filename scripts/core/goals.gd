@@ -28,7 +28,7 @@ const LIST := [
 	[&"talent", "Un vrai talent", "Monter une compétence au niveau 5.", 300, "lire", "Talents"],
 	[&"maitre", "Maître", "Monter une compétence au niveau 10.", 1500, "lire", "Talents"],
 	[&"promotion", "Promu !", "Obtenir une promotion au travail.", 300, "valider", "Talents"],
-	[&"bon_eleve", "Bon élève", "Rapporter un bulletin avec félicitations (16 / 20).", 400, "lire", "Talents"],
+	[&"bon_eleve", "Bon élève", "Rapporter un bulletin avec félicitations (16 / 20).", 400, "bon_eleve", "Talents"],
 	[&"ami", "Un ami dans le quartier", "Devenir ami (relation de 50) avec un voisin.", 200, "relation", "Amis"],
 	[&"cinq_amis", "Populaire", "Avoir 5 amis dans le quartier.", 800, "social", "Amis"],
 	[&"recolte", "Premières récoltes", "Récolter le potager.", 150, "recolter", "Vie"],

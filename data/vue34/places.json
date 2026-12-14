@@ -5863,6 +5863,314 @@
      }
     ]
    }
+  },
+  "bureau_ecolier": {
+   "nature": {
+    "bas": [
+     {
+      "pose": "assis",
+      "direction": "haut",
+      "decalage": {
+       "enfant": [
+        5,
+        6
+       ],
+       "ado": [
+        5,
+        9
+       ],
+       "adulte": [
+        5,
+        11
+       ],
+       "aine": [
+        5,
+        10
+       ]
+      },
+      "devant": "bureau_ecolier_nature_bas_devant_1.svg"
+     }
+    ],
+    "haut": [
+     {
+      "pose": "assis",
+      "direction": "bas",
+      "decalage": {
+       "enfant": [
+        27,
+        -14
+       ],
+       "ado": [
+        27,
+        -11
+       ],
+       "adulte": [
+        27,
+        -9
+       ],
+       "aine": [
+        27,
+        -10
+       ]
+      },
+      "devant": "bureau_ecolier_nature_haut_devant_1.svg"
+     }
+    ],
+    "gauche": [
+     {
+      "pose": "assis",
+      "direction": "droite",
+      "decalage": {
+       "enfant": [
+        -10,
+        23
+       ],
+       "ado": [
+        -10,
+        26
+       ],
+       "adulte": [
+        -10,
+        28
+       ],
+       "aine": [
+        -10,
+        27
+       ]
+      },
+      "devant": "bureau_ecolier_nature_gauche_devant_1.svg"
+     }
+    ],
+    "droite": [
+     {
+      "pose": "assis",
+      "direction": "gauche",
+      "decalage": {
+       "enfant": [
+        10,
+        1
+       ],
+       "ado": [
+        10,
+        4
+       ],
+       "adulte": [
+        10,
+        6
+       ],
+       "aine": [
+        10,
+        5
+       ]
+      },
+      "devant": "bureau_ecolier_nature_droite_devant_1.svg"
+     }
+    ]
+   },
+   "retro": {
+    "bas": [
+     {
+      "pose": "assis",
+      "direction": "haut",
+      "decalage": {
+       "enfant": [
+        5,
+        6
+       ],
+       "ado": [
+        5,
+        9
+       ],
+       "adulte": [
+        5,
+        11
+       ],
+       "aine": [
+        5,
+        10
+       ]
+      },
+      "devant": "bureau_ecolier_retro_bas_devant_1.svg"
+     }
+    ],
+    "haut": [
+     {
+      "pose": "assis",
+      "direction": "bas",
+      "decalage": {
+       "enfant": [
+        27,
+        -14
+       ],
+       "ado": [
+        27,
+        -11
+       ],
+       "adulte": [
+        27,
+        -9
+       ],
+       "aine": [
+        27,
+        -10
+       ]
+      },
+      "devant": "bureau_ecolier_retro_haut_devant_1.svg"
+     }
+    ],
+    "gauche": [
+     {
+      "pose": "assis",
+      "direction": "droite",
+      "decalage": {
+       "enfant": [
+        -10,
+        23
+       ],
+       "ado": [
+        -10,
+        26
+       ],
+       "adulte": [
+        -10,
+        28
+       ],
+       "aine": [
+        -10,
+        27
+       ]
+      },
+      "devant": "bureau_ecolier_retro_gauche_devant_1.svg"
+     }
+    ],
+    "droite": [
+     {
+      "pose": "assis",
+      "direction": "gauche",
+      "decalage": {
+       "enfant": [
+        10,
+        1
+       ],
+       "ado": [
+        10,
+        4
+       ],
+       "adulte": [
+        10,
+        6
+       ],
+       "aine": [
+        10,
+        5
+       ]
+      },
+      "devant": "bureau_ecolier_retro_droite_devant_1.svg"
+     }
+    ]
+   },
+   "moderne": {
+    "bas": [
+     {
+      "pose": "assis",
+      "direction": "haut",
+      "decalage": {
+       "enfant": [
+        5,
+        7
+       ],
+       "ado": [
+        5,
+        10
+       ],
+       "adulte": [
+        5,
+        12
+       ],
+       "aine": [
+        5,
+        11
+       ]
+      },
+      "devant": "bureau_ecolier_moderne_bas_devant_1.svg"
+     }
+    ],
+    "haut": [
+     {
+      "pose": "assis",
+      "direction": "bas",
+      "decalage": {
+       "enfant": [
+        27,
+        -13
+       ],
+       "ado": [
+        27,
+        -10
+       ],
+       "adulte": [
+        27,
+        -8
+       ],
+       "aine": [
+        27,
+        -9
+       ]
+      },
+      "devant": "bureau_ecolier_moderne_haut_devant_1.svg"
+     }
+    ],
+    "gauche": [
+     {
+      "pose": "assis",
+      "direction": "droite",
+      "decalage": {
+       "enfant": [
+        -10,
+        24
+       ],
+       "ado": [
+        -10,
+        27
+       ],
+       "adulte": [
+        -10,
+        29
+       ],
+       "aine": [
+        -10,
+        28
+       ]
+      },
+      "devant": "bureau_ecolier_moderne_gauche_devant_1.svg"
+     }
+    ],
+    "droite": [
+     {
+      "pose": "assis",
+      "direction": "gauche",
+      "decalage": {
+       "enfant": [
+        10,
+        2
+       ],
+       "ado": [
+        10,
+        5
+       ],
+       "adulte": [
+        10,
+        7
+       ],
+       "aine": [
+        10,
+        6
+       ]
+      },
+      "devant": "bureau_ecolier_moderne_droite_devant_1.svg"
+     }
+    ]
+   }
   }
  },
  "tete_dy": {

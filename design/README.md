@@ -1515,3 +1515,48 @@ Les noms sont aussi dans `tokens.json`, section `selection_pieces`.
 
 - Les prix des cartes sont la somme des prix des fichiers `.tres` : cuisine 4 490 Mz, salle de bain 2 896 Mz, chambre 3 560 Mz, salon 4 480 Mz, coin jardin 1 340 Mz.
 - Le montant de « Revendre » (+2 670 Mz) est un exemple : je n'ai pas calculé `area_refund()`.
+
+## Brief n° 13 · L'école
+
+Planche de contrôle : `apercu_ecole.png`. Elle montre :
+
+- la chambre de Nina, assise à son bureau d'écolier, et le gros plan de face avec la bulle « devoirs » ;
+- le bureau d'écolier dans les trois collections, avec ses 4 vues, sa vue de dessus et sa vignette ;
+- les quatre icônes à 24 et 48 px, en encre et en blanc.
+
+Les tailles, les noms et la place assise sont aussi dans `tokens.json`, section `ecole`.
+
+### 1. Le bureau d'écolier (`bureau_ecolier`, 2 × 1, catégorie Chambre)
+
+- **Fichiers** : `svg/sprites/bureau_ecolier_<nature|retro|moderne>_<bas|haut|gauche|droite>.svg`, avec la vue de dessus `bureau_ecolier_<collection>.svg` (64 × 32) et les vignettes `svg/vignettes/bureau_ecolier_<collection>.svg` (104 × 72).
+- **La vue `droite` est livrée** : le bureau n'est pas symétrique, avec le casier à droite vu de face et la chaise à gauche.
+- **Tailles** : 64 × 68 en vue `bas` et `haut`, 32 × 100 en vue `gauche` et `droite`. En Moderne, ajoute 1 px de haut, pour le bras de la lampe.
+- **Plus bas que le bureau adulte** : le plateau est à z = 20, contre 26 pour le bureau. La chaise d'enfant a son assise à z = 11.
+- **La face avant (`bas`) est le côté de l'enfant.**
+  - Le plateau laisse 10 px devant lui. La chaise y est glissée à moitié sous le plateau, avec le dossier côté enfant.
+  - Le casier est à droite, sur toute la profondeur.
+  - Sur le plateau : des cahiers empilés, une trousse, une règle jaune et une lampe de bureau. Il y a aussi un globe en Nature et en Moderne, et un encrier en Rétro.
+- **Une touche par collection** :
+
+| Collection | Bureau | Casier | Lampe | Chaise |
+|---|---|---|---|---|
+| Nature | plateau en bois clair sur pieds | deux paniers en osier | abat-jour lin | en bois |
+| Rétro | pupitre à abattant sur pieds en fonte, rainure à plumes et encrier | étagère en bois avec des livres et un cartable en cuir posé dessus | abat-jour bleu canard | à barreaux |
+| Moderne | plateau blanc sur quatre pieds de couleur (bleu, orange, vert, jaune) | blanc, à trois bacs de couleur | articulée, noire et bleue | orange |
+
+### 2. La place assise et les calques de premier plan
+
+Le bureau a une place `assis`, sur la chaise, l'enfant face au plateau. Comme pour les places du brief n° 6 (lot 7), `tokens.json` › `ecole` › `objets` › `bureau_ecolier` › `places` › `<collection>` › `<vue>` donne `pose`, `direction`, `decalage` par âge et `devant`.
+
+- De face (`bas`), l'enfant est de dos : le calque de premier plan est le dossier de la chaise.
+- De dos (`haut`), on voit son visage derrière le bureau : le plateau, la lampe et le globe passent devant lui.
+- Les 12 calques sont livrés : `svg/sprites/bureau_ecolier_<collection>_<vue>_devant_1.svg`. Ordre d'affichage : sprite, puis personnage, puis calque devant.
+
+### 3. Les icônes
+
+`devoirs`, `ecole`, `bulletin` et `bon_eleve`, en 24 × 24, en `encre` et en `blanc` :
+
+- `devoirs` : un cahier ouvert, avec un crayon posé sur la page de droite ;
+- `ecole` : un petit bâtiment d'école, avec son toit, sa cloche sur le faîte, sa porte et ses fenêtres ;
+- `bulletin` : une feuille au coin corné, avec deux lignes et une note entourée en bas ;
+- `bon_eleve` : une étoile sur sa tige, comme une médaille.

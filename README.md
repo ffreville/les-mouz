@@ -583,7 +583,8 @@ L'icône de l'appli web vient aussi de ce brief (`assets/app/`). Le stock, les p
   - devoirs de la veille : +4 s'ils sont faits, +5,5 au bureau d'écolier, −3 s'ils ne sont pas faits.
 
   La moyenne se rapproche de chaque note d'un quart de l'écart. Elle s'affiche sous le nom : « École · 8 h – 15 h · 13,5 / 20 ».
-- **Devoirs** : l'action « Faire ses devoirs » (1 h, fait progresser la Culture) se fait au bureau, à la table ou au **bureau d'écolier** (280 Mz, catégorie Chambre). Le Mouz ne la choisit pas tout seul.
+- **Menu du Mouz** : un clic sur l'enfant sélectionné rappelle son école, sa moyenne, ses devoirs et son dernier bulletin.
+- **Devoirs** : l'action « Faire ses devoirs » (1 h, fait progresser la Culture) se fait au bureau, à la table ou au **bureau d'écolier** (280 Mz, catégorie Chambre), dessiné par Claude Design (brief n° 13) avec une chaise d'enfant où l'on s'assoit. Le Mouz ne la choisit pas tout seul.
 - **Bulletin du vendredi** : la prime des grands-parents dépend de la moyenne.
 
   | Moyenne | Appréciation | Prime |
@@ -595,8 +596,6 @@ L'icône de l'appli web vient aussi de ce brief (`assets/app/`). Le stock, les p
   | moins de 10 | Avertissement | aucune |
 
   Un bulletin avec félicitations débloque l'objectif « Bon élève ».
-
-Le bureau d'écolier emprunte les vues du bureau tant que les siennes ne sont pas dessinées (`stand_in` dans `SmartObjectDefinition`). Le brief n° 13 demande ses dessins à Claude Design (`docs/brief-claude-design-13.md`).
 
 ## Premier tutoriel
 
