@@ -501,6 +501,14 @@ Une maison peut avoir **deux étages** au-dessus du rez-de-chaussée.
 - **L'escalier** (catalogue, catégorie Construction, 900 Mz, en Nature, Rétro et Moderne) : 1 × 3 cases, 8 marches, il monte d'un étage. On le pose à l'étage du bas, la marche du bas du côté de sa face avant ; il faut un plancher à l'étage, au bout de la dernière marche. Les cases au-dessus des marches deviennent la cage d'escalier (pas de sol, on voit l'escalier en dessous).
 - **Les Mouz** prennent l'escalier tout seuls quand ce qu'ils vont faire est à un autre étage (ordres du joueur, autonomie, visiteurs, départ au travail). Ils montent marche par marche le long du dessin (`data/vue34/escalier.json`, la « ligne des marches » de chaque vue) : de profil avec leurs images « monter » et « descendre », de face ou de dos avec celles de la marche, sans ombre. Ils restent de l'étage du bas jusqu'à la dernière marche. La rampe (de profil) et les marches du dessus (de dos) passent devant eux.
 
+- **Murs porteurs** : un mur qui ferme une pièce sous un plancher d'étage le porte. On ne peut pas le démolir : la ligne de démolition affiche « Ce mur porte l'étage du dessus ».
+  - La même règle vaut pour la revente d'une zone (outil Sélection) et pour le déplacement d'une zone ou d'une pièce toute faite qui laisserait un plancher sans appui.
+  - Un mur intérieur, entre deux pièces qui restent fermées, se démolit toujours. Les murs du dernier étage aussi.
+- **L'escalier en service** :
+  - On ne peut pas le revendre ni le déplacer tant qu'un Mouz est dans les marches.
+  - On ne peut pas non plus quand un Mouz est en haut et que c'est le seul escalier de cet étage (« fais-la descendre avant de retirer le seul escalier »).
+  - Dans ces cas, son menu en mode Acheter grise « Déplacer » et « Revendre », et dit pourquoi.
+
 Dessins : brief n° 7 (`docs/brief-claude-design-7.md`, livraison dans `design/`). Côté code : `Levels` (cases de navigation, un décalage de `Levels.STRIDE` lignes par étage), `LotLevel` (les données d'un niveau), `GridNavigation` (un seul graphe pour tous les niveaux, relié par les escaliers).
 
 ## Gagner de l'argent à la maison
@@ -916,7 +924,6 @@ Le jeu passe progressivement en vue trois quarts (brief n° 6, livré par lots ;
 - Les Mouz peuvent se traverser : ils ne bloquent pas la navigation.
 - Deux Mouz peuvent viser le même objet. Le premier arrivé le réserve, et l'action du second est annulée ; son autonomie choisit alors autre chose.
 - La file d'actions des Mouz n'est pas sauvegardée : au chargement, ils repartent les mains vides (l'autonomie reprend vite la main).
-- Rien n'empêche de démolir les murs du dessous d'un étage, ni de revendre l'escalier quand un Mouz est en haut : l'étage reste en l'air, et le Mouz y reste jusqu'à ce qu'on repose un escalier.
 - Les étages sont dessinés au même endroit que le rez-de-chaussée (pas de décalage en hauteur) : en haut de l'escalier, le Mouz redescend de quelques pixels pour rejoindre le plancher de l'étage. Le badge des portraits ne montre pas encore l'icône d'escalier pendant la montée.
 - Au travail, un Mouz est simplement absent : on ne le voit pas travailler. Une mauvaise performance fait redescendre d'un grade, jamais renvoyer.
 

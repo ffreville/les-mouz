@@ -238,12 +238,15 @@ func _place() -> void:
 func _open_object_menu(placed: PlacedObject, screen_position: Vector2) -> void:
 	var refund := Wallet.resale_value(placed)
 	var full := refund == placed.price
+	var problem := editor.stairs_removal_problem(placed)
 	var options: Array = [
-		{"label": "Déplacer", "icon": MOVE_ICON, "callback": _start_moving.bind(placed)},
+		{"label": "Déplacer", "icon": MOVE_ICON, "callback": _start_moving.bind(placed), "disabled": problem != ""},
 	]
 	options.append_array(_style_options(placed))
+	if problem != "":
+		options.append({"label": problem, "disabled": true})
 	options.append_array([
-		{"label": "Revendre +%s" % Palette.format_mz(refund), "icon": SELL_ICON,
+		{"label": "Revendre +%s" % Palette.format_mz(refund), "icon": SELL_ICON, "disabled": problem != "",
 			"callback": func() -> void: editor.sell_object(placed)},
 		{"label": "Remboursé en entier aujourd'hui" if full else "75 % du prix d'achat", "disabled": true},
 	])

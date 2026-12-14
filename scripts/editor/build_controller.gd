@@ -73,6 +73,7 @@ func _open_selection_menu(rect: Rect2i) -> void:
 	var pieces := editor.world.piece_controller
 	var price := piece.price()
 	var refund := editor.area_refund(rect)
+	var area_problem := editor.area_problem(rect)
 	var options: Array = [
 		{"label": "Copier · %s" % Palette.format_mz(price), "icon": load("res://assets/icons/ink/copier.svg")
 				if ResourceLoader.exists("res://assets/icons/ink/copier.svg") else load("res://assets/icons/ink/acheter.svg"),
@@ -80,7 +81,8 @@ func _open_selection_menu(rect: Rect2i) -> void:
 			"callback": func() -> void: pieces.hold(piece, "Copie")},
 		{"label": "Déplacer", "icon": load("res://assets/icons/ink/deplacer.svg"),
 			"callback": func() -> void: pieces.hold(piece, "Déplacement", rect)},
-		{"label": "Revendre · +%s" % Palette.format_mz(refund), "icon": load("res://assets/icons/ink/vendre.svg"),
+		{"label": ("Revendre · +%s" % Palette.format_mz(refund)) if area_problem == "" else "Revendre (%s)" % area_problem.to_lower(),
+			"icon": load("res://assets/icons/ink/vendre.svg"), "disabled": area_problem != "",
 			"callback": func() -> void: editor.sell_area(rect)},
 		{"label": "Les escaliers restent en place.", "disabled": true},
 	]
@@ -235,8 +237,8 @@ func _update_preview() -> void:
 			&"demolish":
 				var quote := editor.quote_demolish(Edges.line(_drag_start, _hover_point))
 				var count: int = quote["edges"].size() + quote["fences"].size()
-				text = "Démolir " + _count(count, "segment")
-				cost = -quote["refund"]
+				text = ("Démolir " + _count(count, "segment")) if quote["reason"] == "" else quote["reason"]
+				cost = -quote["refund"] if quote["reason"] == "" else 0
 			&"floor":
 				if option is FloorDefinition:
 					var quote := editor.quote_floor(_drag_rect(), option)

@@ -174,8 +174,20 @@ func quote_demolish(edges: Array[Vector3i]) -> Dictionary:
 		if opening != null and opening not in openings:
 			openings.append(opening)
 			refund += Wallet.resale_value(opening)
-	return {"edges": walls, "fences": fences, "openings": openings, "refund": refund,
-			"valid": not walls.is_empty() or not fences.is_empty()}
+	var reason := ""
+	if not walls.is_empty():
+		# Un mur qui ferme la pièce sous un plancher d'étage le porte : on ne le démolit pas.
+		var before := _unsupported_above()
+		var kept: Dictionary = {}
+		for edge in walls:
+			kept[edge] = data.walls[edge]
+			data.walls.erase(edge)
+		if _breaks_support(before):
+			reason = CARRIES_FLOOR
+		for edge in kept:
+			data.walls[edge] = kept[edge]
+	return {"edges": walls, "fences": fences, "openings": openings, "refund": refund, "reason": reason,
+			"valid": reason == "" and (not walls.is_empty() or not fences.is_empty())}
 
 
 func demolish_walls(edges: Array[Vector3i]) -> bool:
@@ -211,6 +223,52 @@ func demolish_walls(edges: Array[Vector3i]) -> bool:
 		data.openings.append_array(openings)
 	_commit(revert, quote["refund"])
 	return true
+
+
+## Cases du plancher de l'étage du dessus qui ne reposent pas sur une pièce fermée du niveau regardé.
+func _unsupported_above() -> Dictionary:
+	var result := {}
+	var above := level_index + 1
+	if above >= lot.levels.size() or lot.levels[above].floors.is_empty():
+		return result
+	var interior := lot.interior_cells(level_index)
+	for cell in lot.levels[above].floors:
+		if not interior.has(cell) and not lot.is_stairwell(cell, above):
+			result[cell] = true
+	return result
+
+
+## Vrai si une case du plancher du dessus, portée avant (`before`), ne l'est plus.
+func _breaks_support(before: Dictionary) -> bool:
+	for cell in _unsupported_above():
+		if not before.has(cell):
+			return true
+	return false
+
+
+## Pourquoi on ne peut pas revendre (ni déplacer) cet escalier : un Mouz est en haut et ce serait
+## le seul escalier pour redescendre, ou il est dans les marches. "" si on peut.
+func stairs_removal_problem(placed: PlacedObject) -> String:
+	if placed == null or not placed.definition.is_stairs or world == null:
+		return ""
+	var level := _level_of(placed)
+	for character in world.people:
+		if character.mover.is_on_stairs():
+			return STAIRS_IN_USE
+	if lot.stairs_on(level).size() > 1:
+		return ""
+	for character in world.people:
+		if character.level > level:
+			var female: bool = character.profile.appearance != null and character.profile.appearance.sex == &"femme"
+			return STAIRS_NEEDED % [character.get_display_name(), "la" if female else "le"]
+	return ""
+
+
+func _level_of(placed: PlacedObject) -> int:
+	for index in lot.levels.size():
+		if placed in lot.levels[index].objects:
+			return index
+	return level_index
 
 
 ## Un mur (ou une clôture) ne peut pas couper un objet en deux, sortir du terrain,
@@ -420,6 +478,11 @@ func set_roof(definition: RoofDefinition) -> bool:
 
 ## Option « retirer le papier peint » de l'outil (identifiant réservé).
 const NO_WALLPAPER := &"retirer"
+## Refus : démolir ce mur ferait tomber le plancher de l'étage.
+const CARRIES_FLOOR := "Ce mur porte l'étage du dessus"
+## Refus : revendre ou déplacer l'escalier.
+const STAIRS_IN_USE := "Un Mouz est dans l'escalier : attends qu'il en sorte."
+const STAIRS_NEEDED := "%s est en haut : fais-%s descendre avant de retirer le seul escalier."
 
 
 ## Devis pour tapisser la pièce qui contient `cell` (ou retirer son papier peint) :
@@ -640,6 +703,10 @@ func buy_object(definition: SmartObjectDefinition, cell: Vector2i, rotation: int
 func sell_object(placed: PlacedObject) -> bool:
 	if placed not in data.objects:
 		return false
+	var problem := stairs_removal_problem(placed)
+	if problem != "":
+		EventBus.notice.emit(problem)
+		return false
 	var refund := Wallet.resale_value(placed)
 	EventBus.object_displaced.emit(placed)
 	data.objects.erase(placed)
@@ -652,6 +719,10 @@ func sell_object(placed: PlacedObject) -> bool:
 ## Déplace (et tourne) un objet déjà posé, gratuitement.
 func move_object(placed: PlacedObject, cell: Vector2i, rotation: int) -> bool:
 	if not quote_object(placed.definition, cell, rotation, placed)["valid"]:
+		return false
+	var problem := stairs_removal_problem(placed)
+	if problem != "":
+		EventBus.notice.emit(problem)
 		return false
 	var old_cell := placed.cell
 	var old_rotation := placed.rotation
@@ -797,9 +868,23 @@ func area_refund(rect: Rect2i) -> int:
 	return refund
 
 
+## Pourquoi on ne peut pas revendre la zone ("" si on peut) : ses murs portent l'étage du dessus.
+func area_problem(rect: Rect2i) -> String:
+	var before := _unsupported_above()
+	var snapshot := _snapshot()
+	_remove_area(rect, false)
+	var broken := _breaks_support(before)
+	_restore(snapshot)
+	return CARRIES_FLOOR if broken else ""
+
+
 ## Revend tout ce que contient la zone : murs, sols, portes, fenêtres, papiers peints, objets.
 func sell_area(rect: Rect2i) -> bool:
 	if LotPiece.from_area(data, rect).is_empty():
+		return false
+	var problem := area_problem(rect)
+	if problem != "":
+		EventBus.notice.emit(problem)
 		return false
 	var snapshot := _snapshot()
 	var refund := _remove_area(rect, true)
@@ -812,13 +897,15 @@ func sell_area(rect: Rect2i) -> bool:
 ## `moving`, c'est la zone qu'on déplace : elle est vidée avant (le déplacement est gratuit).
 ## { "cost", "valid", "reason" }.
 func quote_piece(piece: LotPiece, origin: Vector2i, moving := Rect2i()) -> Dictionary:
+	var before := _unsupported_above()
 	var snapshot := _snapshot()
 	if moving.has_area():
 		_remove_area(moving, false)
 	var result := _apply_piece(piece, origin, moving.has_area())
+	var broken: bool = result["reason"] == "" and _breaks_support(before)
 	_restore(snapshot)
 	var cost: int = 0 if moving.has_area() else result["cost"]
-	var reason: String = result["reason"]
+	var reason: String = CARRIES_FLOOR if broken else result["reason"]
 	if reason == "" and cost > 0 and not Wallet.can_afford(cost):
 		reason = "Pas assez d'argent"
 	return {"cost": cost, "valid": reason == "", "reason": reason}
