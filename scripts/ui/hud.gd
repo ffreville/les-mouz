@@ -16,6 +16,8 @@ var bills_button := BillsButton.new()
 var level_selector := LevelSelector.new()
 ## Tourner / Poser / Annuler au doigt (téléphone).
 var placement_bar := PlacementBar.new()
+## Le premier tutoriel (bulle en haut de l'écran).
+var tutorial := Tutorial.new()
 var _holding := false
 @onready var relationship_panel: RelationshipPanel = %RelationshipPanel
 @onready var queue_panel: ActionQueuePanel = %ActionQueuePanel
@@ -66,6 +68,9 @@ func _ready() -> void:
 	if toast.get_parent() == root:
 		root.move_child(job_board, toast.get_index())
 	EventBus.notice.connect(func(text: String) -> void: toast.show_message(text))
+	root.add_child(tutorial)
+	tutorial.setup(self)
+	pause_menu.tutorial_requested.connect(tutorial.start)
 	if Device.mobile:
 		MobileLayout.apply(self)
 		root.add_child(placement_bar)
@@ -79,6 +84,9 @@ func _on_character_selected(character: Node) -> void:
 		bills_button.setup(character.world.bills)
 		level_selector.setup(character.world)
 		pause_menu.setup(character.world)
+		# Première vraie partie : le tutoriel guide les premiers pas.
+		if character.world.use_save and not Tutorial.finished():
+			tutorial.start.call_deferred()
 		if Device.mobile:
 			placement_bar.setup(character.world.buy_controller)
 			placement_bar.setup(character.world.piece_controller)

@@ -62,6 +62,8 @@ var shop := Shop.new()
 var outings := Outings.new()
 ## Objectifs et succès de la famille.
 var goals := Goals.new()
+## Ambiances sonores (pluie, café, marché, feu).
+var ambience := Ambience.new()
 ## Le temps dessiné : saison et neige au sol, pluie et neige qui tombent.
 var weather_ground := WeatherGround.new()
 var weather_sky := WeatherSky.new()
@@ -149,6 +151,8 @@ func _ready() -> void:
 	mishaps.setup(self, not played_before)
 	add_child(shop)
 	shop.setup(self)
+	add_child(ambience)
+	ambience.setup(self)
 	add_child(goals)
 	# Au premier passage (nouvelle famille, ou partie d'avant les objectifs), ce qui est déjà vrai
 	# (maison à étage achetée, argent…) est coché sans prime.

@@ -572,6 +572,22 @@ L'icône de l'appli web vient aussi de ce brief (`assets/app/`). Le stock, les p
 - Sur l'écran du quartier, elle rattrape les jours manquants, 14 au plus.
 - Les anciennes parties classent leurs familles toutes seules : celles qu'on a déjà jouées sont des familles jouées, les autres des habitants.
 
+## Premier tutoriel
+
+`Tutorial` (`scripts/ui/tutorial.gd`, dans le HUD) guide la première partie en 9 étapes. Une bulle s'affiche en haut de l'écran, et un cadre qui pulse entoure la partie de l'écran dont elle parle.
+- **Étapes à faire** : donner un ordre, passer en Construire, construire, acheter un objet. Elles passent toutes seules quand le joueur l'a fait.
+- **Étapes à lire** : les besoins, la file d'actions, le temps, l'argent, le menu. Elles ont un bouton « Suivant ».
+- **Fin** : « Passer le tutoriel » l'arrête, et il ne revient plus (`tutoriel/fini` dans `user://reglages.cfg`). Le menu du jeu propose « Revoir le tutoriel ».
+
+## Ambiances sonores
+
+`Ambience` (`scripts/core/ambience.gd`, enfant du monde) joue des boucles en fondu selon ce qui se passe :
+- la pluie, plus forte pendant un orage, avec un coup de tonnerre un peu après chaque éclair ;
+- le brouhaha du café et le marché du parc (de 8 h à 19 h) pendant une sortie ;
+- le feu qui crépite tant que quelque chose brûle.
+
+Les sons sont synthétisés par `tools/generer_sons.py` : `pluie`, `tonnerre`, `cafe`, `marche`, `feu`. Les boucles sont raccordées sans à-coup et importées en boucle. On peut remplacer chaque son par un vrai enregistrement du même nom. Les ambiances se taisent avec les bruitages.
+
 ## Objectifs et succès
 
 `Goals` (`scripts/core/goals.gd`, enfant du monde) propose 21 objectifs à la famille jouée.

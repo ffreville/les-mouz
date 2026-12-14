@@ -57,6 +57,36 @@ def render(name, duration, fn, gain=0.6):
         w.writeframes(bytes(frames))
 
 
+def render_loop(name, duration, fn, gain=0.5, blend=0.6):
+    """Boucle sans à-coup : on calcule `duration + blend` secondes, et la fin se fond dans le début."""
+    length = int(duration * RATE)
+    mix = int(blend * RATE)
+    raw = [fn(i / RATE) for i in range(length + mix)]
+    samples = raw[:length]
+    for i in range(mix):
+        k = i / mix
+        samples[i] = raw[i] * k + raw[length + i] * (1 - k)
+    peak = max(1e-6, max(abs(x) for x in samples))
+    with wave.open(os.path.join(OUT, name + ".wav"), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes(b"".join(struct.pack("<h", int(max(-1, min(1, x / peak * gain)) * 32767)) for x in samples))
+
+
+class Murmur:
+    """Brouhaha de voix lointaines : bruit filtré dont le volume suit des « syllabes » au hasard."""
+
+    def __init__(self, voices, smooth=0.85):
+        self.noise = Noise(smooth)
+        self.voices = [(random.uniform(2.5, 5.0), random.uniform(0, 6.28), random.uniform(0.2, 0.9)) for _ in range(voices)]
+
+    def at(self, t):
+        level = sum(max(0.0, math.sin(2 * math.pi * rate * t + phase)) * weight
+                    for rate, phase, weight in self.voices) / len(self.voices)
+        return self.noise.next() * (0.25 + level)
+
+
 def notes(sequence, decay=0.25):
     """Suite de cloches : [(début en s, fréquence)]."""
     return lambda t: sum(bell(f, t - start, decay) for start, f in sequence if t >= start)
@@ -94,6 +124,32 @@ def main():
     render("promotion", 1.4, notes([(0, 523.3), (0.12, 659.3), (0.24, 784), (0.36, 1046.5), (0.36, 1318.5), (0.36, 1568)], 0.45), 0.45)
     crunch = Noise(0.4)
     render("manger", 0.6, lambda t: crunch.next() * sum(env(t - s, 0.003, 0.03) * (t >= s) for s in (0, 0.18, 0.36)), 0.35)
+
+    # Ambiances en boucle (voir scripts/core/ambience.gd) et tonnerre.
+    rain = Noise(0.55)
+    hiss = Noise(0.15)
+    drops = [random.uniform(0, 8.6) for _ in range(160)]
+    render_loop("pluie", 8.0, lambda t: rain.next() * 0.8 + hiss.next() * 0.25
+                + sum(math.sin(2 * math.pi * 2400 * (t - d)) * env(t - d, 0.0005, 0.006) for d in drops if 0 <= t - d < 0.04) * 0.3, 0.45)
+    rumble = Noise(0.985)
+    crack = Noise(0.3)
+    render("tonnerre", 3.5, lambda t: rumble.next() * 6 * env(t, 0.08, 1.1) * (0.7 + 0.3 * math.sin(2 * math.pi * 3 * t))
+           + crack.next() * env(t, 0.002, 0.08) * 0.8, 0.7)
+    chatter = Murmur(7)
+    clinks = [(random.uniform(0, 10.6), random.choice([2093, 2349, 2637])) for _ in range(9)]
+    render_loop("cafe", 10.0, lambda t: chatter.at(t) + sum(bell(f, t - c, 0.12) * 0.15 for c, f in clinks if 0 <= t - c < 0.4), 0.35)
+    crowd = Murmur(11, 0.8)
+    calls = [(random.uniform(0, 10.6), random.uniform(260, 420)) for _ in range(4)]
+    birds = [(random.uniform(0, 10.6), random.uniform(2600, 3600)) for _ in range(10)]
+    render_loop("marche", 10.0, lambda t: crowd.at(t)
+                + sum(math.sin(2 * math.pi * (f + 40 * math.sin(2 * math.pi * 3 * (t - c))) * (t - c)) * env(t - c, 0.05, 0.25) * 0.12
+                      for c, f in calls if 0 <= t - c < 0.9)
+                + sum(math.sin(2 * math.pi * (f + 600 * (t - b)) * (t - b)) * env(t - b, 0.005, 0.04) * 0.08
+                      for b, f in birds if 0 <= t - b < 0.15), 0.35)
+    flame = Noise(0.8)
+    pops = [random.uniform(0, 4.6) for _ in range(40)]
+    render_loop("feu", 4.0, lambda t: flame.next() * 0.6
+                + sum(crack.next() * env(t - p, 0.0005, 0.01) * 2 for p in pops if 0 <= t - p < 0.05), 0.4)
 
 
 if __name__ == "__main__":

@@ -14,6 +14,9 @@ const COIN := preload("res://assets/sprites/piece_mz.svg")
 ## Vrai quand un menu en jeu est ouvert (les raccourcis de vitesse sont alors ignorés).
 static var is_open := false
 
+## « Revoir le tutoriel » (le HUD le relance).
+signal tutorial_requested
+
 var world: World
 var _card := PanelContainer.new()
 var _title := Label.new()
@@ -97,6 +100,9 @@ func _build_buttons() -> void:
 		line.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		_buttons.add_child(line)
 	_add(_buttons, "Retour au quartier", &"SecondaryButton", _on_neighborhood_pressed, "emmenager")
+	_add(_buttons, "Revoir le tutoriel", &"QuietButton", func() -> void:
+		close()
+		tutorial_requested.emit(), "lire")
 	_add(_buttons, "Menu principal", &"QuietButton", _on_title_pressed, "menu")
 	if Device.can_go_fullscreen():
 		_add(_buttons, "Plein écran", &"QuietButton", Device.toggle_fullscreen, "plein_ecran")

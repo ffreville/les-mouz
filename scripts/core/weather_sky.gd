@@ -29,7 +29,9 @@ func setup(world: World) -> void:
 	_rng.randomize()
 	for i in STORM_DROPS:
 		_drops.append(Vector3(_rng.randf(), _rng.randf(), _rng.randf()))
-	world.weather.lightning.connect(func() -> void: _flash = FLASH_TIME)
+	world.weather.lightning.connect(func() -> void:
+		_flash = FLASH_TIME
+		world.ambience.thunder())
 
 
 func _process(delta: float) -> void:
@@ -56,6 +58,7 @@ func _process(delta: float) -> void:
 		if _next_flash <= 0.0:
 			_next_flash = _rng.randf_range(FLASH_EVERY.x, FLASH_EVERY.y)
 			_flash = FLASH_TIME
+			_world.ambience.thunder()
 	_flash = maxf(_flash - delta, 0.0)
 	queue_redraw()
 
