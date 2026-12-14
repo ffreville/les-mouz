@@ -142,6 +142,9 @@ signal character_fainted(character: Node, fainted: bool)
 ## Un Mouz de la famille est mort (`cause` : &"faim"). Émis juste avant qu'il quitte le monde.
 @warning_ignore("unused_signal")
 signal character_died(character: Node, cause: StringName)
+## Un visiteur a jugé la maison (note de beauté, voir Visits.judge).
+@warning_ignore("unused_signal")
+signal house_judged(visitor: Node, score: float)
 ## Le dernier Mouz de la famille est mort.
 @warning_ignore("unused_signal")
 signal family_ended()

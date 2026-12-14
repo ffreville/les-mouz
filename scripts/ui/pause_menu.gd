@@ -35,6 +35,9 @@ var _accounts_list := VBoxContainer.new()
 var _ended := VBoxContainer.new()
 var _ended_text := Label.new()
 var _death_button: Button
+## Page « Mort des Mouz » (une cause par ligne).
+var _deaths := VBoxContainer.new()
+var _death_toggles: Dictionary[StringName, CheckButton] = {}
 var _name_field := LineEdit.new()
 var _load_panel := LoadPanel.new()
 var _speed_before := 1
@@ -74,11 +77,14 @@ func _ready() -> void:
 	column.add_child(_goals)
 	column.add_child(_accounts)
 	column.add_child(_ended)
+	column.add_child(_deaths)
+	Mortality.load_setting()
 	_build_buttons()
 	_build_save_as()
 	_build_goals()
 	_build_accounts()
 	_build_ended()
+	_build_deaths()
 
 
 # Changer de partie depuis le menu remplace la scène : le menu n'est alors plus ouvert.
@@ -115,9 +121,7 @@ func _build_buttons() -> void:
 	_add(_buttons, "Revoir le tutoriel", &"QuietButton", func() -> void:
 		close()
 		tutorial_requested.emit(), "lire")
-	_death_button = _add(_buttons, "", &"QuietButton", func() -> void:
-		Mortality.enabled = not Mortality.enabled
-		_refresh_death_button(), "alerte")
+	_death_button = _add(_buttons, "", &"QuietButton", _show_deaths, "alerte")
 	_refresh_death_button()
 	_add(_buttons, "Menu principal", &"QuietButton", _on_title_pressed, "menu")
 	if Device.can_go_fullscreen():
@@ -128,9 +132,61 @@ func _build_buttons() -> void:
 
 
 func _refresh_death_button() -> void:
-	_death_button.text = "Mort des Mouz : %s" % ("oui" if Mortality.enabled else "non")
-	_death_button.tooltip_text = "Un Mouz qui reste un jour entier sans manger meurt de faim." if Mortality.enabled \
-			else "Les Mouz ne meurent pas : ils s'évanouissent seulement d'épuisement."
+	var count := Mortality.allowed_count()
+	_death_button.text = "Mort des Mouz : %s" % ("non" if count == 0 else "%d / %d" % [count, Mortality.CAUSES.size()])
+	_death_button.tooltip_text = "Choisir de quoi les Mouz peuvent mourir."
+
+
+## Page « Mort des Mouz » : un interrupteur par cause (faim, noyade, incendie).
+func _build_deaths() -> void:
+	_deaths.visible = false
+	_deaths.add_theme_constant_override("separation", 10)
+	var intro := Label.new()
+	intro.text = "De quoi les Mouz peuvent-ils mourir ? Sans la mort, ils s'évanouissent seulement d'épuisement."
+	intro.theme_type_variation = &"MutedLabel"
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.custom_minimum_size.x = CARD_WIDTH - 48
+	_deaths.add_child(intro)
+	for spec in Mortality.CAUSES:
+		var cause: StringName = spec[0]
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var texts := VBoxContainer.new()
+		texts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		texts.add_theme_constant_override("separation", 0)
+		var title := Label.new()
+		title.text = spec[1]
+		title.theme_type_variation = &"StrongLabel"
+		texts.add_child(title)
+		var detail := Label.new()
+		detail.text = spec[2]
+		detail.theme_type_variation = &"MutedLabel"
+		texts.add_child(detail)
+		row.add_child(texts)
+		var toggle := CheckButton.new()
+		toggle.focus_mode = Control.FOCUS_NONE
+		toggle.button_pressed = Mortality.allows(cause)
+		toggle.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		toggle.toggled.connect(func(on: bool) -> void:
+			Mortality.set_allowed(cause, on)
+			_refresh_death_button())
+		_death_toggles[cause] = toggle
+		row.add_child(toggle)
+		_deaths.add_child(row)
+	var back := Button.new()
+	back.text = "Retour"
+	back.theme_type_variation = &"SecondaryButton"
+	back.focus_mode = Control.FOCUS_NONE
+	back.custom_minimum_size.y = 40
+	back.pressed.connect(_show_buttons)
+	_deaths.add_child(back)
+
+
+func _show_deaths() -> void:
+	_buttons.visible = false
+	_deaths.visible = true
+	for cause in _death_toggles:
+		_death_toggles[cause].set_pressed_no_signal(Mortality.allows(cause))
 
 
 func _build_ended() -> void:
@@ -284,6 +340,9 @@ func _show_buttons() -> void:
 	_goals.visible = false
 	_accounts.visible = false
 	_ended.visible = false
+	_deaths.visible = false
+	if _death_button != null:
+		_refresh_death_button()
 	if world != null and _goals_button != null:
 		_goals_button.text = "Objectifs (%d / %d)" % [world.goals.count_done(), Goals.LIST.size()]
 	_load_panel.visible = false

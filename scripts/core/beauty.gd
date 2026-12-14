@@ -62,6 +62,20 @@ func room_at(cell: Vector2i, level := 0) -> Dictionary:
 	return _rooms[level][index[cell]]["eval"]
 
 
+## Les cases de la pièce où se trouve cette case ({} dehors), en dictionnaire case -> vrai.
+func room_cells_at(cell: Vector2i, level := 0) -> Dictionary:
+	var index: Dictionary = _by_cell.get(level, {})
+	if not index.has(cell):
+		return {}
+	var room: Dictionary = _rooms[level][index[cell]]
+	if not room.has("set"):
+		var cells := {}
+		for room_cell in room["cells"]:
+			cells[room_cell] = true
+		room["set"] = cells
+	return room["set"]
+
+
 ## Toutes les pièces d'un niveau ({ "cells", "center", "eval" }).
 func rooms(level := 0) -> Array:
 	return _rooms.get(level, [])

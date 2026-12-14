@@ -8,8 +8,14 @@ extends Node
 ## À sa mort, la famille est prévenue et en deuil (plaisir et social en baisse), une pierre tombale
 ## à son nom est posée dans le jardin et il quitte la famille. Quand il ne reste plus personne,
 ## la famille s'éteint (`EventBus.family_ended`) : la maison est remise en vente.
-## Au travail ou à l'école, le compte s'arrête (on y mange). La mort se désactive dans le menu
-## du jeu (« Mort des Mouz », réglage `jeu/mort` de user://reglages.cfg) ; l'évanouissement reste.
+##  - **Noyade** : un Mouz qui tombe à zéro d'énergie en nageant se noie (après un avertissement
+##    sous `TIRED_SWIM` d'énergie).
+##  - **Incendie** : un Mouz dans une pièce où un objet brûle (dehors : à une case du feu) respire
+##    la fumée ; endormi ou évanoui, deux fois plus vite. Au bout de `SMOKE_MINUTES`, il meurt.
+##    Hors de la fumée, le compte redescend.
+## Au travail ou à l'école, le compte de faim s'arrête (on y mange). Chaque mort se désactive
+## dans le menu du jeu (« Mort des Mouz », réglages `jeu/mort_<cause>` de user://reglages.cfg) ;
+## l'évanouissement reste.
 
 const SETTINGS := "user://reglages.cfg"
 ## Heures passées la faim à zéro avant d'être « très faible », puis de mourir.
@@ -28,16 +34,21 @@ const MOURNING_HOURS := 6.0
 const FAINTED_ICON := preload("res://assets/icons/ink/evanoui.svg")
 const HUNGRY_ICON := preload("res://assets/icons/ink/affame.svg")
 const MOURNING_ICON := preload("res://assets/icons/ink/deuil.svg")
-const CAUSES := {&"faim": "de faim"}
+const SMOKE_ICON := preload("res://assets/icons/ink/feu.svg")
+## Causes de mort, dans l'ordre du menu : nom du réglage et explication.
+const CAUSES := [
+	[&"faim", "De faim", "Un jour entier sans manger."],
+	[&"noyade", "Noyade", "À bout de forces dans la piscine."],
+	[&"incendie", "Dans un incendie", "Trop longtemps dans la fumée d'un feu."],
+]
+## Énergie sous laquelle un nageur est prévenu qu'il risque de se noyer.
+const TIRED_SWIM := 12.0
+## Minutes de fumée avant de mourir (endormi ou évanoui, elles comptent double).
+const SMOKE_MINUTES := 90.0
+const SLEEP_ACTIONS: Array[StringName] = [&"dormir", &"sieste", &"sieste_hamac", &"lire_au_lit"]
 
-## La mort est activée (réglage partagé par toutes les parties).
-static var enabled := true:
-	set(value):
-		enabled = value
-		var config := ConfigFile.new()
-		config.load(SETTINGS)
-		config.set_value("jeu", "mort", value)
-		config.save(SETTINGS)
+## Causes de mort activées (réglages partagés par toutes les parties).
+static var _allowed: Dictionary[StringName, bool] = {&"faim": true, &"noyade": true, &"incendie": true}
 
 var world: World
 ## Minutes passées la faim à zéro, par Mouz (id de fiche).
@@ -46,12 +57,38 @@ var starving: Dictionary[String, float] = {}
 var fainted: Dictionary[String, float] = {}
 ## Minutes de deuil restantes (bulle), par Mouz (id de fiche).
 var mourning: Dictionary[String, float] = {}
+## Minutes de fumée respirée, par Mouz (id de fiche).
+var smoke: Dictionary[String, float] = {}
+## Nageurs déjà prévenus qu'ils sont à bout de forces.
+var _warned_swimmers: Dictionary[String, bool] = {}
 
 
 static func load_setting() -> void:
 	var config := ConfigFile.new()
-	if config.load(SETTINGS) == OK:
-		enabled = bool(config.get_value("jeu", "mort", true))
+	if config.load(SETTINGS) != OK:
+		return
+	# L'ancien réglage unique (« jeu/mort ») sert de valeur par défaut.
+	var legacy := bool(config.get_value("jeu", "mort", true))
+	for cause in _allowed:
+		_allowed[cause] = bool(config.get_value("jeu", "mort_" + String(cause), legacy))
+
+
+## Cette cause de mort est activée.
+static func allows(cause: StringName) -> bool:
+	return _allowed.get(cause, true)
+
+
+static func set_allowed(cause: StringName, value: bool) -> void:
+	_allowed[cause] = value
+	var config := ConfigFile.new()
+	config.load(SETTINGS)
+	config.set_value("jeu", "mort_" + String(cause), value)
+	config.save(SETTINGS)
+
+
+## Nombre de causes de mort activées.
+static func allowed_count() -> int:
+	return _allowed.values().count(true)
 
 
 func setup(p_world: World) -> void:
@@ -70,6 +107,8 @@ func _on_ticked(game_minutes: float) -> void:
 		if is_instance_valid(character) and character in world.characters:
 			_update_hunger(character, game_minutes)
 		if is_instance_valid(character) and character in world.characters:
+			_update_smoke(character, game_minutes)
+		if is_instance_valid(character) and character in world.characters:
 			_update_bubble(character, game_minutes)
 
 
@@ -81,12 +120,15 @@ func _update_bubble(character: Character, game_minutes: float) -> void:
 		if mourning[id] <= 0.0:
 			mourning.erase(id)
 	var bubble := character.bubble
-	if fainted.has(id):
+	if smoke.has(id):
+		bubble.status = SMOKE_ICON
+		bubble.status_progress = smoke[id] / SMOKE_MINUTES if allows(&"incendie") else -1.0
+	elif fainted.has(id):
 		bubble.status = FAINTED_ICON
 		bubble.status_progress = 1.0 - fainted[id] / FAINT_MINUTES
 	elif starving.has(id):
 		bubble.status = HUNGRY_ICON
-		bubble.status_progress = starving[id] / (STARVE_HOURS * 60.0) if enabled else -1.0
+		bubble.status_progress = starving[id] / (STARVE_HOURS * 60.0) if allows(&"faim") else -1.0
 	elif mourning.has(id):
 		bubble.status = MOURNING_ICON
 		bubble.status_progress = -1.0
@@ -103,7 +145,20 @@ func _update_faint(character: Character, game_minutes: float) -> void:
 		if fainted[id] <= 0.0:
 			wake(character)
 		return
-	if character.is_away() or character.needs.get_value(&"energie") > EMPTY:
+	if character.is_away():
+		return
+	var energy := character.needs.get_value(&"energie")
+	if character.swimmer.active and energy < TIRED_SWIM and allows(&"noyade") and not _warned_swimmers.has(id):
+		_warned_swimmers[id] = true
+		Sfx.play(&"alerte", -2.0)
+		EventBus.notice.emit("%s est à bout de forces dans la piscine : il faut sortir de l'eau !" \
+				% character.get_display_name())
+	if not character.swimmer.active:
+		_warned_swimmers.erase(id)
+	if energy > EMPTY:
+		return
+	if character.swimmer.active and allows(&"noyade"):
+		die(character, &"noyade")
 		return
 	faint(character)
 
@@ -149,16 +204,61 @@ func _update_hunger(character: Character, game_minutes: float) -> void:
 		Sfx.play(&"alerte")
 		EventBus.notice.emit("%s est très %s : sans manger, %s ne tiendra plus longtemps." \
 				% [name, _agree(character, "faible", "faible"), _pronoun(character)])
-	if enabled and now >= STARVE_HOURS * 60.0:
+	if allows(&"faim") and now >= STARVE_HOURS * 60.0:
 		die(character, &"faim")
 
 
 ## Heures restantes avant de mourir de faim (-1 s'il ne meurt pas de faim).
 func hours_left(character: Character) -> float:
 	var id := String(character.profile.id)
-	if not enabled or not starving.has(id):
+	if not allows(&"faim") or not starving.has(id):
 		return -1.0
 	return maxf(0.0, STARVE_HOURS - starving[id] / 60.0)
+
+
+# --- Fumée ---------------------------------------------------------------------------
+
+func _update_smoke(character: Character, game_minutes: float) -> void:
+	var id := String(character.profile.id)
+	if character.is_away() or not _in_smoke(character):
+		if smoke.has(id):
+			smoke[id] -= game_minutes
+			if smoke[id] <= 0.0:
+				smoke.erase(id)
+		return
+	var asleep := character.fainted or (character.queue.current() != null \
+			and character.queue.current().definition != null \
+			and character.queue.current().definition.id in SLEEP_ACTIONS)
+	if not smoke.has(id):
+		smoke[id] = 0.0
+		Sfx.play(&"alerte", -2.0)
+		EventBus.notice.emit("%s respire la fumée : il faut sortir de la pièce !" % character.get_display_name())
+	smoke[id] += game_minutes * (2.0 if asleep else 1.0)
+	if allows(&"incendie") and smoke[id] >= SMOKE_MINUTES:
+		die(character, &"incendie")
+
+
+## Dans une pièce où quelque chose brûle (dehors : à une case du feu).
+func _in_smoke(character: Character) -> bool:
+	var fires := world.mishaps.burning()
+	if fires.is_empty():
+		return false
+	var nav_cell := character.get_cell()
+	var cell := Levels.flat(nav_cell)
+	var room := world.beauty.room_cells_at(cell, character.level)
+	for fire in fires:
+		if fire.level != character.level:
+			continue
+		var rect: Rect2i = fire.placed.footprint()
+		if room.is_empty():
+			if rect.grow(1).has_point(cell):
+				return true
+			continue
+		for y in range(rect.position.y, rect.end.y):
+			for x in range(rect.position.x, rect.end.x):
+				if room.has(Vector2i(x, y)):
+					return true
+	return false
 
 
 # --- Décès ----------------------------------------------------------------------------
@@ -173,6 +273,7 @@ func die(character: Character, cause: StringName) -> void:
 	var cell := Levels.flat(character.get_cell())
 	starving.erase(id)
 	fainted.erase(id)
+	smoke.erase(id)
 	_drop_everything(character)
 	for other in world.people:
 		if other == character:
@@ -188,11 +289,10 @@ func die(character: Character, cause: StringName) -> void:
 		for need_id in GRIEF:
 			other.needs.change(need_id, GRIEF[need_id] * (0.5 + closeness))
 		mourning[String(other.profile.id)] = MOURNING_HOURS * 60.0
-	_place_tomb(cell, level, "Ici repose %s, %s %s le jour %d" \
-			% [name, _agree(character, "mort"), CAUSES.get(cause, ""), GameClock.get_day()])
+	_place_tomb(cell, level, "Ici repose %s, %s le jour %d" % [name, cause_text(character, cause), GameClock.get_day()])
 	Sfx.play(&"alerte")
-	EventBus.notice.emit("%s est %s %s. La famille est en deuil." \
-			% [name, _agree(character, "mort"), CAUSES.get(cause, "")])
+	EventBus.notice.emit("%s %s %s. La famille est en deuil." \
+			% [name, "s'est" if cause == &"noyade" else "est", cause_text(character, cause)])
 	EventBus.character_died.emit(character, cause)
 	for other in world.people:
 		if other != character:
@@ -272,7 +372,8 @@ func _drop_everything(character: Character) -> void:
 # --- Sauvegarde -----------------------------------------------------------------------
 
 func to_dict() -> Dictionary:
-	return {"starving": starving.duplicate(), "fainted": fainted.duplicate(), "mourning": mourning.duplicate()}
+	return {"starving": starving.duplicate(), "fainted": fainted.duplicate(), "mourning": mourning.duplicate(),
+			"smoke": smoke.duplicate()}
 
 
 func restore(data: Dictionary) -> void:
@@ -284,6 +385,10 @@ func restore(data: Dictionary) -> void:
 	for id in data.get("starving", {}):
 		if ids.has(id):
 			starving[id] = float(data["starving"][id])
+	smoke.clear()
+	for id in data.get("smoke", {}):
+		if ids.has(id):
+			smoke[id] = float(data["smoke"][id])
 	mourning.clear()
 	for id in data.get("mourning", {}):
 		if ids.has(id):
@@ -295,6 +400,16 @@ func restore(data: Dictionary) -> void:
 
 
 # --- Texte ----------------------------------------------------------------------------
+
+## « morte de faim », « noyé », « mort dans l'incendie ».
+static func cause_text(character: Character, cause: StringName) -> String:
+	match cause:
+		&"noyade":
+			return _agree(character, "noyé")
+		&"incendie":
+			return _agree(character, "mort") + " dans l'incendie"
+	return _agree(character, "mort") + " de faim"
+
 
 static func _agree(character: Character, masculine: String, feminine := "") -> String:
 	var female := character.profile.appearance != null and character.profile.appearance.sex == &"femme"

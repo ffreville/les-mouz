@@ -14,6 +14,10 @@ extends Node
 ## Les relations avec les voisins sont gardées dans le quartier : { "a/m|b/m": valeur }, où
 ## « a/m » désigne le membre m de la famille de l'emplacement a.
 ## Les visiteurs ne sont pas sauvegardés : une partie rechargée repart sans eux.
+## Au bout de JUDGE_MINUTES chez vous (pas dans un lieu public), un visiteur juge la maison selon
+## la beauté de ses pièces (RoomBeauty.house_score) : sa relation avec chaque membre de la famille
+## gagne ou perd `(note − 40) / 10` points (de −4 à +6), et il le dit (avec ce qui manque à la pièce
+## où il se trouve quand la maison ne lui plaît pas).
 
 const ARRIVAL_MINUTES := 30.0
 const WELCOME_MINUTES := 60.0
@@ -35,6 +39,12 @@ const PUBLIC_MAX := 4
 const MAX_WALK_MINUTES := 20.0
 ## Les visiteurs ne font pas ça chez les autres (besoins que ces actions remplissent).
 const PRIVATE_NEEDS: Array[StringName] = [&"energie", &"hygiene"]
+## Jugement de la maison : après tant de minutes de visite ; note neutre et écart par point.
+const JUDGE_MINUTES := 45.0
+const JUDGE_NEUTRAL := 40.0
+const JUDGE_SPAN := 10.0
+## Plaisir de la famille quand un visiteur fait un compliment (note d'au moins 60).
+const COMPLIMENT_PLEASURE := 8.0
 
 var world: World
 ## Arrivées prévues : { "ref": "emplacement/membre", "at": minutes de jeu }.
@@ -132,6 +142,9 @@ func _on_minute_changed(_day: int, hour: int, minute: int) -> void:
 			_arrive(arrival["ref"])
 	for visitor in _stays.keys():
 		var stay: Dictionary = _stays[visitor]
+		if stay["leaving"] == null and not stay.get("judged", true) and now - stay["arrived"] >= JUDGE_MINUTES:
+			stay["judged"] = true
+			judge(visitor)
 		if stay["leaving"] == null:
 			if now >= stay["leave_at"] or hour >= VISIT_END_HOUR or hour < VISIT_START_HOUR:
 				send_home(visitor)
@@ -215,7 +228,8 @@ func _arrive(ref: String) -> void:
 		if other != visitor:
 			visitor.relationships.restore_with(other, _stored_relation(ref, ref_of(other)))
 	var stay_minutes := _rng.randf_range(MIN_STAY_MINUTES, MAX_STAY_MINUTES)
-	_stays[visitor] = {"ref": ref, "leave_at": GameClock.total_minutes + stay_minutes, "leaving": null, "leave_started": 0.0}
+	_stays[visitor] = {"ref": ref, "leave_at": GameClock.total_minutes + stay_minutes, "leaving": null, "leave_started": 0.0,
+			"arrived": GameClock.total_minutes, "judged": _public()}
 	visitor.brain.enabled = true
 	visitor.queue.enqueue(QueuedAction.move_to(world.navigation.nearest_walkable(world.lot.spawn_cells[0])))
 	Sfx.play(&"porte")
@@ -224,6 +238,37 @@ func _arrive(ref: String) -> void:
 	else:
 		EventBus.notice.emit("%s %s vient vous rendre visite." % [neighbor["first_name"], _family_part(neighbor)])
 	EventBus.visitor_arrived.emit(visitor)
+
+
+## Le visiteur dit ce qu'il pense de la maison ; sa relation avec la famille s'en ressent.
+## Renvoie la note de la maison (-1 sans pièce fermée : il ne dit rien).
+func judge(visitor: Character) -> float:
+	var score := RoomBeauty.house_score(world.lot)
+	if score < 0.0:
+		return score
+	var delta := (score - JUDGE_NEUTRAL) / JUDGE_SPAN
+	for member in world.characters:
+		if not member.is_away():
+			visitor.relationships.change_with(member, delta)
+			if score >= 60.0:
+				member.needs.change(&"plaisir", COMPLIMENT_PLEASURE)
+	var name := visitor.get_display_name()
+	var room := world.beauty.room_at(Levels.flat(visitor.get_cell()), visitor.level)
+	var missing: String = room.get("hint", "") if not room.is_empty() else ""
+	var text := ""
+	if score >= 80.0:
+		text = "%s adore votre maison : « Quelle maison magnifique ! »" % name
+	elif score >= 60.0:
+		text = "%s trouve votre maison très belle." % name
+	elif score >= 40.0:
+		text = "%s se sent bien chez vous." % name
+	elif score >= 20.0:
+		text = "%s trouve la maison un peu triste%s." % [name, (" : il y manque %s" % missing) if missing != "" else ""]
+	else:
+		text = "%s n'est pas à l'aise chez vous : « C'est bien vide, ici… »" % name
+	EventBus.notice.emit(text)
+	EventBus.house_judged.emit(visitor, score)
+	return score
 
 
 ## Le visiteur rentre chez lui : il laisse tout et repart par la rue.

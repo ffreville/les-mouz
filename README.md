@@ -458,6 +458,21 @@ Les familles du quartier se rendent visite.
 
 Les relations avec les voisins sont gardées dans le quartier (`"relationships"` de la sauvegarde, une valeur par paire de Mouz) : on retrouve ses amis d'une visite à l'autre, et quand on joue l'autre famille. Deux membres d'une même famille venus ensemble gardent leur relation de famille. Les visiteurs ne sont pas sauvegardés : une partie rechargée repart sans eux. Réglages : `scripts/neighborhood/visits.gd`.
 
+### Les visiteurs jugent la maison
+
+Au bout de 45 minutes de visite, un visiteur dit ce qu'il pense de la maison. Il se fie à la beauté moyenne de ses pièces (voir « La beauté des pièces »). Ça ne compte pas dans un lieu public.
+
+- Sa relation avec chaque membre présent gagne ou perd `(note − 40) / 10` points, de −4 à +6.
+- À partir de 60, son compliment fait aussi gagner 8 de plaisir à la famille.
+- Il le dit :
+  - « adore votre maison » à partir de 80 ;
+  - « très belle » à partir de 60 ;
+  - « se sent bien chez vous » à partir de 40 ;
+  - « un peu triste », avec ce qui manque à la pièce où il se trouve, à partir de 20 ;
+  - « C'est bien vide, ici… » en dessous.
+
+Réglages : `JUDGE_*` dans `scripts/neighborhood/visits.gd`.
+
 ## Les plantations
 
 Le **potager** et le **massif de fleurs** (catalogue Jardin) poussent tout seuls s'ils ont de l'eau : graines → pousses → mûr (ou fleuri) en 3 jours. L'eau tient environ deux jours ; une goutte apparaît au-dessus quand la plantation a soif, et à sec elle **fane** (elle ne pousse plus) jusqu'au prochain arrosage.
@@ -737,15 +752,28 @@ La note donne une appréciation : Triste (moins de 20), Simple, Agréable (40 à
   - Une **pierre tombale** à son nom est posée dans le jardin : « Ici repose Louise, morte de faim le jour 12 ». Le titre de son menu est cette inscription.
   - On peut s'y **recueillir** (30 min, plaisir +20, social +10).
   - La tombe n'est pas au catalogue, mais elle se déplace.
+- **Noyade** : un Mouz qui nage alors que son énergie tombe sous 12 est prévenu (« à bout de forces dans la piscine »). S'il tombe à zéro dans l'eau, il se noie.
+- **Incendie** : un Mouz dans une pièce où un objet brûle respire la fumée ; dehors, il faut être à une case du feu.
+  - Endormi ou évanoui, la fumée compte double.
+  - Au bout de 90 minutes de fumée, il meurt.
+  - Hors de la fumée, le compte redescend.
+  - Un détecteur de fumée fait venir les pompiers en 20 minutes ; sans lui, les voisins les appellent au bout d'une heure.
 - **Fin de famille** : quand le dernier Mouz meurt, une page l'annonce. « Retour au quartier » remet la maison en vente, avec ses meubles et la tombe.
-- **Réglage** : « Mort des Mouz : oui / non » dans le menu du jeu (réglage `jeu/mort` de `user://reglages.cfg`, commun à toutes les parties). Sans la mort, la faim à zéro ne tue pas, mais on s'évanouit toujours.
+- **Réglages** : « Mort des Mouz » dans le menu du jeu ouvre une page avec un interrupteur par cause : de faim, noyade, dans un incendie.
+  - Ces réglages sont communs à toutes les parties (`jeu/mort_faim`, `jeu/mort_noyade` et `jeu/mort_incendie`, dans `user://reglages.cfg`).
+  - Sans la noyade, un nageur épuisé s'évanouit au lieu de se noyer.
+  - Sans aucune mort, on s'évanouit toujours d'épuisement.
+
+L'inscription de la tombe suit la cause : « morte de faim », « noyé », « mort dans l'incendie ».
 
 La bulle au-dessus du Mouz montre son état quand il ne fait rien :
 - **évanoui**, avec un anneau qui se remplit jusqu'au réveil ;
 - **affamé**, avec un anneau qui se remplit vers les 24 h, si la mort est activée ;
 - **en deuil**, pendant 6 h, chez les autres membres de la famille.
 
-Le compte de faim, les évanouissements et les deuils en cours sont sauvegardés. Les dessins viennent du brief n° 14 de Claude Design (`docs/brief-claude-design-14.md`) : la pierre tombale en trois vues, sa vue de dessus et sa vignette, et les icônes `se_recueillir`, `evanoui`, `deuil` et `affame`.
+Quand il ne fait rien, la bulle montre aussi la **fumée** : une flamme, avec un anneau qui se remplit vers les 90 minutes.
+
+Le compte de faim, la fumée respirée, les évanouissements et les deuils en cours sont sauvegardés. Les dessins viennent du brief n° 14 de Claude Design (`docs/brief-claude-design-14.md`) : la pierre tombale en trois vues, sa vue de dessus et sa vignette, et les icônes `se_recueillir`, `evanoui`, `deuil` et `affame`.
 
 ## Les coups durs
 
