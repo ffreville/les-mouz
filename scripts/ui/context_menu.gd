@@ -4,7 +4,8 @@ extends PopupMenu
 ## Chaque option : { "label": String, "callback": Callable, "icon": Texture2D (facultatif),
 ## "disabled": bool (facultatif, pour une ligne d'information), "icon_modulate": Color (facultatif) }.
 ## Il s'ouvre à 12 px du clic, avec une pointe tournée vers lui ; il passe à gauche
-## s'il manque de place à droite. Se ferme d'un clic à côté ou avec Échap.
+## s'il manque de place à droite. Se ferme d'un clic à côté, avec Échap, en changeant de mode
+## ou quand la famille s'éteint.
 
 ## Distance entre le clic et l'extrémité de la pointe.
 const GAP := 12.0
@@ -23,6 +24,9 @@ func _ready() -> void:
 	transparent_bg = true
 	EventBus.context_menu_requested.connect(_open)
 	id_pressed.connect(_on_id_pressed)
+	# Ce qui arrive sans clic (fin de la famille, changement de mode) ferme un menu resté ouvert.
+	EventBus.family_ended.connect(hide)
+	GameMode.mode_changed.connect(func(_mode: int) -> void: hide())
 
 
 func _open(title: String, options: Array, screen_position: Vector2) -> void:
