@@ -1,4 +1,4 @@
-# Construit la version web du jeu et la publie sur GitHub Pages, à chaque push sur main.
+# Lance les tests, construit la version web du jeu et la publie sur GitHub Pages, à chaque push sur main.
 # Export « sans threads » : il tourne sur GitHub Pages sans en-têtes spéciaux (voir README).
 name: Publier le jeu sur le web
 
@@ -50,6 +50,15 @@ jobs:
 
       - name: Importer les ressources
         run: ~/godot/godot --headless --path . --import
+
+      # Les tests du jeu (tests/) : une vérification ratée, une erreur de script ou un test
+      # interrompu arrête la publication, et le site garde la version précédente.
+      - name: Lancer les tests
+        timeout-minutes: 10
+        run: |
+          set -o pipefail
+          ~/godot/godot --headless --path . --script res://tests/run_tests.gd 2>&1 | tee tests.log
+          grep -Eq '^Résultat : [1-9][0-9]* vérifications réussies, 0 échecs' tests.log
 
       - name: Exporter la version web
         run: |

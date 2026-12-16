@@ -440,11 +440,7 @@ Les maisons sont décrites en code dans `tools/construire_quartier.gd` (pièces,
 godot --headless --script tools/construire_quartier.gd
 ```
 
-Pour vérifier que rien n'est cassé (quartier, emménagement, visites, étage, sauvegarde et rechargement ; la partie créée est supprimée) :
-
-```bash
-godot --path . --script tools/regression.gd
-```
+Pour vérifier que rien n'est cassé, voir [Les tests](#les-tests).
 
 ## Les visites
 
@@ -930,3 +926,31 @@ Le jeu passe progressivement en vue trois quarts (brief n° 6, livré par lots ;
 ## Crédits
 
 Polices [Baloo 2](https://fonts.google.com/specimen/Baloo+2) et [Nunito](https://fonts.google.com/specimen/Nunito), sous licence SIL Open Font License 1.1 (textes de licence dans `assets/fonts/`).
+
+## Les tests
+
+Les tests du jeu sont dans `tests/`, un fichier par sujet :
+
+| Fichier | Ce qu'il vérifie |
+|---|---|
+| `test_parcours.gd` | Nouveau quartier, emménagement, visite de bienvenue, montée à l'étage, sauvegarde et rechargement |
+| `test_mort.gd` | Évanouissement, mort de faim (tombe, deuil), réglage par cause, fin de la famille |
+| `test_beaute.gd` | Notes des pièces, prix selon la beauté, jugement d'un voisin |
+| `test_editeur.gd` | Murs qui portent l'étage, escalier en service |
+| `test_menu_contextuel.gd` | Le menu contextuel se ferme quand on change de mode |
+
+Pour tout lancer, ou un seul test :
+
+```bash
+godot --headless --path . --script res://tests/run_tests.gd
+```
+
+```bash
+godot --headless --path . --script res://tests/run_tests.gd -- test_mort
+```
+
+Le lanceur affiche `OK` ou `ÉCHEC` par test, puis le total. Il sort avec le code 1 si une vérification échoue, si une erreur de script ou un `push_error` survient pendant un test, ou si un test n'arrive pas au bout. Godot, de lui-même, sort toujours avec 0 : c'est le lanceur qui compte. Les parties créées sont supprimées et les réglages touchés sont remis comme avant.
+
+La publication sur le web (`.github/workflows/web.yml`) lance ces tests avant d'exporter : s'ils échouent, rien n'est publié et le site garde la version précédente. Les tests ne sont pas dans la version exportée.
+
+Pour ajouter un test : un fichier `tests/test_<sujet>.gd` qui commence par `extends "res://tests/test_case.gd"` et écrit `run()`. Il vérifie avec `check(condition, "ce qu'on attend")` et `eq(valeur, attendue, "…")`. `new_game()` crée une partie et `open_plot("lilas_3")` ouvre une maison, avec le temps arrêté.
